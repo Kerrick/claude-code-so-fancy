@@ -1,10 +1,28 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require "open3"
+require "rbconfig"
 
 module ClaudeCodeSoFancy
   # Session reads what Claude Code passes a status line, whatever its shape.
   class SessionTest < Minitest::Test
+    # The status line reads sessions every second and never a remote's URL,
+    # so loading Session leaves the URI library out until a URL needs it. A
+    # process of its own shows what loading Session loads.
+    def test_loads_the_uri_library_only_to_read_a_remotes_url
+      script = <<~RUBY
+        require "claude_code_so_fancy/session"
+        before = defined?(URI).inspect
+        place = ClaudeCodeSoFancy::Session.in_directory("/work/app", "https://github.com/setdef/runbook.git").place
+        print before, " ", place
+      RUBY
+      out, status = Open3.capture2(TestHome.child_environment, RbConfig.ruby, "-I", File.expand_path("../../lib", __dir__),
+        "-e", script)
+
+      assert_equal ["nil setdef/runbook", 0], [out, status.exitstatus]
+    end
+
     def test_places_a_session_by_its_repository_owner_and_name
       session = Session.new("workspace" => { "repo" => { "owner" => "setdef", "name" => "runbook" } })
 

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "uri"
-
 module ClaudeCodeSoFancy
   class Session
     CACHE_LIFETIMES = { "5m" => 300, "1h" => 3_600 }.freeze
@@ -15,8 +13,13 @@ module ClaudeCodeSoFancy
       new({ "workspace" => { "current_dir" => directory, "repo" => repo } })
     end
 
+    # Loads the URI library only here, which the status line never reaches,
+    # to spare each of its runs about 10 ms of CPU.
     def self.remote_path(origin)
-      origin.include?("://") ? URI(origin).path : origin.split(":", 2).last
+      return origin.split(":", 2).last unless origin.include?("://")
+
+      require "uri"
+      URI(origin).path
     rescue URI::InvalidURIError
       nil
     end
