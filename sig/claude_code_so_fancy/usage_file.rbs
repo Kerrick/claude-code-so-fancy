@@ -1,0 +1,31 @@
+module ClaudeCodeSoFancy
+  # The figures that the status line shows, kept in a file so that an agent
+  # can read them before it starts new work, such as to stop at a share of
+  # the week's allowance.
+  #
+  # The file holds one JSON object on one line, with these keys:
+  #
+  # - `time`: when the figures were written, in local time with its offset,
+  #   to the second, as in `2026-12-02T17:31:09-0600`;
+  # - `week`, `five_hour`, and `context`: the percentages used, as numbers,
+  #   or `null` when Claude Code doesn't report one;
+  # - `session`: Claude Code's id for the session, or `null`.
+  class UsageFile
+    # Makes a UsageFile that writes to `path`.
+    def initialize: (Pathname path) -> void
+
+    # Writes the figures of `session`, as of `now`, to the file. Makes the
+    # file's folder when it is missing, and replaces the file in one step, so
+    # a reader sees the old figures or the new, never a part of either. The
+    # last writer wins when two sessions write at once. Raises SystemCallError
+    # when the folder or the file can't be written, such as one without
+    # permission, and leaves any earlier file as it was.
+    def write: (Session session, Time now) -> void
+
+    private
+
+    @path: Pathname
+
+    def figures: (Session session, Time now) -> Hash[Symbol, (Integer | Float)? | String?]
+  end
+end

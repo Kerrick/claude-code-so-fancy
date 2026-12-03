@@ -9,6 +9,7 @@ require_relative "claude_code_so_fancy/path_lookup"
 require_relative "claude_code_so_fancy/status_line"
 require_relative "claude_code_so_fancy/session_registry"
 require_relative "claude_code_so_fancy/config"
+require_relative "claude_code_so_fancy/usage_file"
 require_relative "claude_code_so_fancy/world"
 require_relative "claude_code_so_fancy/cli"
 

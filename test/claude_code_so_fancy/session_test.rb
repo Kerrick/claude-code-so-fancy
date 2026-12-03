@@ -71,6 +71,14 @@ module ClaudeCodeSoFancy
       assert_equal "/", Session.new("cwd" => 5).directory
     end
 
+    def test_reads_anything_but_an_object_as_an_empty_object
+      [nil, [1], 7, "text"].each do |data|
+        session = Session.new(data)
+
+        assert_equal ["/", nil, nil, nil], [session.place, session.id, session.week, session.model_initial]
+      end
+    end
+
     def test_takes_the_session_id
       assert_equal "abc-123", Session.new("session_id" => "abc-123").id
     end

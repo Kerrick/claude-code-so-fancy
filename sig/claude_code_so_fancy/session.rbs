@@ -25,9 +25,10 @@ module ClaudeCodeSoFancy
                   | (lifetime: Integer, expires: Time?) -> instance
     end
 
-    # Returns a view of `data`, the parsed JSON object that Claude Code
-    # passes to the status line.
-    def initialize: (Hash[String, json] data) -> void
+    # Returns a view of `data`, the parsed JSON that Claude Code passes to the
+    # status line. Anything but an object, such as an array or a number, has
+    # no values, so each reader answers as it does for an empty object.
+    def initialize: (json data) -> void
 
     # Returns where the session works: the repository's owner and name, such
     # as "setdef/runbook", when Claude Code gives both, and otherwise the

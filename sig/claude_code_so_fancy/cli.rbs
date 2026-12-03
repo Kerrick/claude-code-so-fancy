@@ -4,13 +4,13 @@ module ClaudeCodeSoFancy
   module Commands
   end
 
-  # Runs the subcommand that the command line names, as in
+  # Runs a subcommand. The first argument is the subcommand's name, as in
   # `claude_code_so_fancy statusline`. The executable calls CLI.main and exits
   # with the status it returns.
   #
   # A command is anything that answers `call` with the command's arguments
   # and returns its exit status. CLI builds a command from a World only when
-  # the command line names it, and a command's code loads then too.
+  # the first argument is its name, and a command's code loads then too.
   class CLI
     # What CLI runs: a command that takes its arguments and returns its exit
     # status.
@@ -32,15 +32,15 @@ module ClaudeCodeSoFancy
     # also registers an autoload in Commands.
     COMMANDS: Hash[String, Command]
 
-    # Runs the command that `argv` names against the running process, and
-    # returns its exit status. The exit status is 2 when `argv` names no
-    # command or an unknown one, and 0 for `--help`.
+    # Runs the command that is the first of `argv` against the running
+    # process, and returns its exit status. The exit status is 2 when `argv`
+    # is empty or starts with an unknown name, and 0 for `--help`.
     def self.main: (Array[String] argv, ?commands: Hash[String, Command]) -> Integer
 
     # Makes a CLI that builds its commands from `world`.
     def initialize: (World world, ?Hash[String, Command] commands) -> void
 
-    # Runs the command named by the first of `argv`, with the rest as its
+    # Runs the command that is the first of `argv`, with the rest as its
     # arguments, and returns its exit status.
     #
     # With `--help` or `-h` first, prints the usage, which lists each command,

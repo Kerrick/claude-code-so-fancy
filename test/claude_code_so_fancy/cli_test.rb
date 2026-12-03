@@ -68,6 +68,13 @@ module ClaudeCodeSoFancy
       assert_equal [0, "Usage: claude_code_so_fancy COMMAND [ARGUMENTS]\n\nCommands:\n"], [status, @stdout.string]
     end
 
+    def test_registers_the_statusline_command
+      command = CLI::COMMANDS.fetch("statusline")
+
+      assert_match(/status line/, command.summary)
+      assert_instance_of Commands::Statusline, command.build.call(@world)
+    end
+
     def test_registers_the_check_command
       command = CLI::COMMANDS.fetch("check")
 
