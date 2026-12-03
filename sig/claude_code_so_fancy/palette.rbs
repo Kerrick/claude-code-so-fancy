@@ -1,0 +1,36 @@
+module ClaudeCodeSoFancy
+  # The colors a session's status line can have, as SGR color codes: the
+  # six base hues (red, green, yellow, magenta, cyan, and blue), then the
+  # five bright shades of all but blue. Code 94 (bright blue) stands for blue
+  # because 34, the dark blue, reads badly on a dark background.
+  module Palette
+    # The base hues, as SGR codes: 31, 32, 33, 35, 36, and 94.
+    BASE_HUES: Array[Integer]
+
+    # The bright shades, as SGR codes: 91, 92, 93, 95, and 96.
+    BRIGHTS: Array[Integer]
+
+    # Every color, as SGR codes, the base hues first and then the brights.
+    COLORS: Array[Integer]
+
+    # Each color's name, such as "green" for 32 and "bright green" for 92.
+    NAMES: Hash[Integer, String]
+
+    # Each hue's two shades, paired both ways: 31 with 91, and 94 with 34.
+    OTHER_SHADES: Hash[Integer, Integer]
+
+    # Returns the name of the color `code`, such as "green" for 32 or "blue"
+    # for 94. Raises KeyError for a code outside COLORS.
+    def self.name: (Integer code) -> String
+
+    # Returns the other shade of `code`'s hue, such as 92 for 32 and 34 for
+    # 94, so a gauge reads as part of a line drawn in `code`. The other shade
+    # of 34 is 94. Raises KeyError for any other code outside COLORS.
+    def self.other_shade: (Integer code) -> Integer
+
+    # Returns the base hue a place asks for first. The same place name
+    # always gets the same hue, from a checksum of the name, so a project
+    # keeps its look from day to day. An empty name has a hue too.
+    def self.preferred: (String place) -> Integer
+  end
+end
