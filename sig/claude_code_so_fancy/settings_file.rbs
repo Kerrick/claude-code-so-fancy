@@ -1,0 +1,43 @@
+module ClaudeCodeSoFancy
+  # Claude Code's user settings file: where it is, how to read it without
+  # trusting it, and how to replace it so that no reader sees half of it.
+  class SettingsFile
+    # Raised by #read when the file exists but can't be used. The message
+    # says which file and what is wrong with it.
+    class Unreadable < Error
+    end
+
+    # The mode of a file that #write creates, so that only its owner can
+    # read it.
+    OWNER_ONLY: Integer
+
+    # The settings file for `env` and `home`: `settings.json` in the folder
+    # given by `CLAUDE_CONFIG_DIR`, or else in `.claude` under `home`. An
+    # empty `CLAUDE_CONFIG_DIR` counts as unset. Touches no files.
+    def self.locate: (Hash[String, String] env, Pathname home) -> Pathname
+
+    # The path of the settings file.
+    attr_reader path: Pathname
+
+    # Makes a handle on the file at `path`, which needn't exist.
+    def initialize: (Pathname path) -> void
+
+    # The settings in the file, as the parsed JSON object, or nil when the
+    # file doesn't exist. Raises Unreadable when the file can't be read, isn't
+    # valid JSON, or holds JSON that isn't an object, including an empty file.
+    def read: () -> Hash[String, Session::json]?
+
+    # Replaces the file's text with `settings` as JSON, indented by two spaces
+    # and ending in a newline. Writes a temporary file in the same folder, then
+    # renames it over the file, so a reader sees the old text or the updated text
+    # and a failure leaves the old text in place. The file keeps its mode, or
+    # gets owner-only access when it is new. A file that is a link is written
+    # through, so the link stays. Creates the folder when it is missing.
+    def write: (Hash[String, Session::json] settings) -> void
+
+    private
+
+    def replace: (Pathname target, Integer mode, String text) -> void
+    def parse: (String text) -> Hash[String, Session::json]
+  end
+end
