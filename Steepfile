@@ -6,6 +6,7 @@ target :lib do
 
   library "json"
   library "shellwords"
+  library "optparse"
   library "pathname"
   library "fileutils"
   library "minitest"

@@ -6,6 +6,7 @@ module ClaudeCodeSoFancy
   # The subcommands, each in a file that loads when the command first runs.
   module Commands
     autoload :Check, File.join(__dir__.to_s, "commands", "check")
+    autoload :Install, File.join(__dir__.to_s, "commands", "install")
     autoload :Statusline, File.join(__dir__.to_s, "commands", "statusline")
   end
 
@@ -18,6 +19,8 @@ module ClaudeCodeSoFancy
     # runs, so one that Claude Code starts every few seconds pays only for what
     # it uses.
     COMMANDS = {
+      "install" => Command.new("Add the status line and hooks to Claude Code's settings",
+        -> (world) { Commands::Install.new(world) }),
       "statusline" => Command.new("Print the status line, as Claude Code runs it",
         -> (world) { Commands::Statusline.new(world) }),
       "check" => Command.new("Print each problem with the configuration, and exit 1 if there are any",

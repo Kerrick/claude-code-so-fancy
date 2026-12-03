@@ -1,0 +1,49 @@
+module ClaudeCodeSoFancy
+  module Commands
+    # The `install` command: adds this gem's status line and hooks to Claude
+    # Code's user settings. Running it again changes nothing that is already
+    # in place, and every other setting and hook stays as it was.
+    #
+    # It writes one line to standard output for each entry it adds, updates,
+    # or replaces, such as `hooks.SessionEnd: added`, or `Nothing to change.`
+    # when the settings already hold them. It reads and writes only the
+    # settings file, and writes it only when something changes.
+    class Install
+      # Makes a command that prints to `world` and installs entries that run
+      # the program that `world` names. It edits `file`, a SettingsFile, which
+      # is by default the settings file that SettingsFile.locate finds from
+      # the environment and home folder of `world`.
+      def initialize: (World world, ?file: SettingsFile) -> void
+
+      # Runs the command with `arguments` and returns its exit status.
+      #
+      # - `--dry-run` prints what would change and writes nothing.
+      # - `--replace-status-line` replaces a `statusLine` that isn't this
+      #   gem's; without it, that status line stays and the status is 1.
+      # - `-h` or `--help` prints the usage and returns 0.
+      #
+      # The status is 0 when the settings are in place, and also when they
+      # already were. The status is 1, with the reason on standard error and
+      # nothing written, when the settings file can't be read, isn't valid
+      # JSON, isn't a JSON object, has a `statusLine` that isn't this gem's,
+      # has `hooks` of a shape that can't take a hook, or can't be written.
+      # The status is 2 for an option it doesn't have or an argument that
+      # isn't an option.
+      def call: (Array[String] arguments) -> Integer
+
+      private
+
+      @world: World
+      @file: SettingsFile
+      @executable: String
+
+      def parse_and_run: (Array[String] arguments, Hash[Symbol, bool] options, OptionParser parser) -> Integer
+      def install: (Hash[Symbol, bool] options) -> Integer
+      def save: (Installer::Result result, dry_run: bool) -> Integer
+      def refuse: (Array[String] lines) -> Integer
+      def mistake: (String message, OptionParser parser) -> Integer
+      def help: (OptionParser parser) -> Integer
+      def option_parser: (Hash[Symbol, bool] options) -> OptionParser
+    end
+  end
+end
