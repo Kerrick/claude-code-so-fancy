@@ -4,7 +4,8 @@ module ClaudeCodeSoFancy
   # place (a link that opens its folder), then, at the right end, the 5-hour
   # allowance used (only when Claude Code reports one), the weekly allowance
   # used, the context used, the time until the prompt cache goes cold, and the
-  # first letter of the model's name.
+  # first letter of the model's name, then a mark when the configuration has a
+  # problem.
   #
   # Each percentage is followed by a one-character gauge that rises in
   # eighths, drawn in the other shade of the line's hue, and by the time
@@ -30,7 +31,11 @@ module ClaudeCodeSoFancy
     # Returns a line for `session`, drawn in the palette color `color` (an
     # SGR code from Palette::COLORS) and `width` columns wide, as of `now`.
     # Raises KeyError from #to_s for a `color` outside Palette::COLORS.
-    def initialize: (Session session, Integer color, Integer width, Time now) -> void
+    #
+    # With `flagged` true, the line shows a `⚠` after the model's initial,
+    # to say that the configuration has a problem. It shows the mark only,
+    # never the problem's text.
+    def initialize: (Session session, Integer color, Integer width, Time now, ?flagged: bool) -> void
 
     # Returns the line as text for the terminal, with no newline. The
     # percentages sit at the right end, which the line pads to reach when
@@ -56,6 +61,7 @@ module ClaudeCodeSoFancy
     @color: Integer
     @width: Integer
     @now: Time
+    @flagged: bool
 
     def text: () -> String
 
@@ -66,6 +72,8 @@ module ClaudeCodeSoFancy
     def place: () -> String
 
     def plain: (String text) -> String
+
+    def flag: () -> String?
 
     def model: () -> String?
 

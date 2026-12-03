@@ -37,6 +37,31 @@ module ClaudeCodeSoFancy
       assert_equal "\e[7;32m 5:31pm  #{link('/w', 'w')}  week ?%  context ?%  O \e[0m", line
     end
 
+    def test_flags_a_problem_after_the_model_initial
+      line = render({ "workspace" => { "current_dir" => "/w" }, "model" => { "display_name" => "opus" } }, flagged: true)
+
+      assert_equal "\e[7;32m 5:31pm  #{link('/w', 'w')}  week ?%  context ?%  O ⚠ \e[0m", line
+    end
+
+    def test_shows_no_flag_unless_asked
+      line = StatusLine.new(Session.new({ "workspace" => { "current_dir" => "/w" } }), GREEN, 0, NOW).to_s
+
+      refute_includes line, "⚠"
+    end
+
+    def test_flags_a_problem_when_there_is_no_model_initial
+      line = render({ "workspace" => { "current_dir" => "/w" } }, flagged: true)
+
+      assert_equal "\e[7;32m 5:31pm  #{link('/w', 'w')}  week ?%  context ?%  ⚠ \e[0m", line
+    end
+
+    def test_counts_the_flag_in_the_width
+      visible = render({ "workspace" => { "current_dir" => "/w" } }, width: 60, flagged: true)
+        .gsub(/\e\[[\d;]*m|\e\]8;;[^\a]*\a/, "")
+
+      assert_equal 60, visible.length
+    end
+
     def test_leaves_out_a_model_initial_that_is_only_control_characters
       line = render({ "workspace" => { "current_dir" => "/w" }, "model" => { "display_name" => "\e" } }, width: 0)
 
@@ -200,8 +225,8 @@ module ClaudeCodeSoFancy
       assert_includes render({ "workspace" => { "repo" => { "owner" => "é", "name" => "ü" } } }, width: 0), "é/ü"
     end
 
-    private def render(data, color: GREEN, width: 0, now: NOW)
-      StatusLine.new(Session.new(data), color, width, now).to_s
+    private def render(data, color: GREEN, width: 0, now: NOW, flagged: false)
+      StatusLine.new(Session.new(data), color, width, now, flagged:).to_s
     end
 
     private def link(directory, place) = "\e]8;;file://#{directory}\a#{place}\e]8;;\a"

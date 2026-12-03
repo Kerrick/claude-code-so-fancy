@@ -24,6 +24,8 @@ module ClaudeCodeSoFancy
       (path.nil? || path.empty?) ? "/" : path
     end
 
+    def id = text("session_id")
+
     def model_initial = text("model", "display_name")&.[](0)&.upcase
 
     def resets

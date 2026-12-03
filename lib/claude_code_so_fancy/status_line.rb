@@ -9,11 +9,12 @@ module ClaudeCodeSoFancy
     CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/
     INVISIBLE = /\e\[[\d;]*m|\e\]8;;[^\a]*\a/
 
-    def initialize(session, color, width, now)
+    def initialize(session, color, width, now, flagged: false)
       @session = session
       @color = color
       @width = width
       @now = now
+      @flagged = flagged
     end
 
     def to_s = "\e[7;#{@color}m#{text}\e[0m"
@@ -21,7 +22,7 @@ module ClaudeCodeSoFancy
     # Where the line has room, the percentages sit at its right end.
     private def text
       left = " #{clock}  #{place}  "
-      right = "#{percentages}#{model} "
+      right = "#{percentages}#{model}#{flag} "
       gap = @width - visible_length(left) - visible_length(right)
       left + (" " * [gap, 0].max) + right
     end
@@ -41,6 +42,10 @@ module ClaudeCodeSoFancy
     # Text from outside the program may carry control characters, which a
     # terminal would read as commands.
     private def plain(text) = text.gsub(CONTROL_CHARACTERS, "")
+
+    # A configuration problem shows as a mark only. Its text could be long, or
+    # carry control characters, and `check` prints it.
+    private def flag = (" ⚠" if @flagged)
 
     private def model
       initial = plain(@session.model_initial.to_s)

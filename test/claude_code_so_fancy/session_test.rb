@@ -71,6 +71,15 @@ module ClaudeCodeSoFancy
       assert_equal "/", Session.new("cwd" => 5).directory
     end
 
+    def test_takes_the_session_id
+      assert_equal "abc-123", Session.new("session_id" => "abc-123").id
+    end
+
+    def test_has_no_session_id_without_a_string
+      assert_nil Session.new({}).id
+      assert_nil Session.new("session_id" => 7).id
+    end
+
     def test_takes_the_model_initial_in_capitals
       assert_equal "O", Session.new("model" => { "display_name" => "opus 5" }).model_initial
     end

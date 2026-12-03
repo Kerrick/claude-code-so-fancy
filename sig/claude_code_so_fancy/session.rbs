@@ -39,6 +39,10 @@ module ClaudeCodeSoFancy
     # is a non-empty string.
     def directory: () -> String
 
+    # Returns Claude Code's id for the session, or nil when it is missing or
+    # not a string.
+    def id: () -> String?
+
     # Returns the first letter of the model's display name in capitals, or
     # nil when the name is missing or empty.
     def model_initial: () -> String?
