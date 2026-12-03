@@ -1,0 +1,4 @@
+module ClaudeCodeSoFancy
+  class Error < StandardError
+  end
+end
