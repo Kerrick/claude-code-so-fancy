@@ -1,0 +1,23 @@
+module ClaudeCodeSoFancy
+  class SessionRegistry
+    # The color codes the registry hands out, in order, and their names.
+    class Colors
+      # Holds +codes+, in the order to hand them out, and +names+, a name for
+      # each code.
+      def initialize: (Array[Integer] codes, Hash[Integer, String] names) -> void
+
+      # The color for a pane that has none. It is +preferred+ when no code in
+      # +taken+ is +preferred+. Otherwise it is the first code after +preferred+
+      # that is not in +taken+, wrapping around, or +preferred+ when every code
+      # is taken. A +preferred+ code that the list lacks counts from the first
+      # code.
+      def choose: (Integer preferred, Array[Integer] taken) -> Integer
+
+      # The name of the code, or the code as text when it has none.
+      def name: (Integer code) -> String
+
+      # Whether +title+ ends with " · " and the name of a color.
+      def named_in?: (String title) -> bool
+    end
+  end
+end

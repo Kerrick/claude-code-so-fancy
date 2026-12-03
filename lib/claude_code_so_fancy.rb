@@ -7,6 +7,7 @@ require_relative "claude_code_so_fancy/process_table"
 require_relative "claude_code_so_fancy/folders"
 require_relative "claude_code_so_fancy/path_lookup"
 require_relative "claude_code_so_fancy/status_line"
+require_relative "claude_code_so_fancy/session_registry"
 
 # Top-level namespace for claude_code_so_fancy.
 # A Claude Code status line, session titles, and spoken alerts that tell your sessions apart.

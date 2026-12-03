@@ -1,0 +1,19 @@
+module ClaudeCodeSoFancy
+  class SessionRegistry
+    # A text file that one process at a time reads and rewrites.
+    class Store
+      # Makes a store for the file at +path+. The file is created when it
+      # first changes.
+      def initialize: (String path) -> void
+
+      # Locks the file exclusively, creating it when missing, and yields its
+      # text. The block returns a result and the file's new text. Writes the
+      # text to the file, unlocks it, and returns the result.
+      def edit: [T] () { (String text) -> [T, String] } -> T
+
+      private
+
+      def replace: (File file, String text) -> void
+    end
+  end
+end

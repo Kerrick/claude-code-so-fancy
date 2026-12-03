@@ -1,0 +1,52 @@
+module ClaudeCodeSoFancy
+  class SessionRegistry
+    # The panes the registry knows at one moment, held in memory. The
+    # registry builds one from the file under its lock, applies one operation
+    # to it, and writes it back.
+    class Panes
+      # Reads the entries from the text of a registry file. Text that is not
+      # JSON, or is not a JSON object, gives no entries. An entry of the wrong
+      # shape is left out.
+      def self.entries_in: (String text) -> Hash[String, Entry]
+
+      # Holds +entries+, leaving out each pane that runs no Claude Code
+      # (according to +processes+) and was last seen GRACE seconds or more
+      # before +now+, a time in whole seconds.
+      def initialize: (
+        Hash[String, Entry] entries,
+        colors: Colors,
+        processes: ProcessTable,
+        now: Integer
+      ) -> void
+
+      # Records that a session was seen in the pane now, at +place+, and
+      # returns the pane's entry. See SessionRegistry#claim for how a new pane
+      # gets its color.
+      def claim: (String pane, String place, Integer preferred) -> Entry
+
+      # The pane's entry, or +nil+ when the pane is unknown.
+      def entry: (String pane) -> Entry?
+
+      # See SessionRegistry#name.
+      def name: (String pane) -> String?
+
+      # See SessionRegistry#remember_title.
+      def remember_title: (String pane, String title) -> nil
+
+      # See SessionRegistry#own_title?.
+      def own_title?: (String pane, String? title) -> bool
+
+      # Sets the pane's tint to +hex+, or to none when +hex+ is +nil+. Returns
+      # whether that changed the tint, which is +false+ for an unknown pane.
+      def retint: (String pane, String? hex) -> bool
+
+      # The panes as they are written to the file: each pane with its entry's
+      # fields that are set.
+      def stored: () -> Hash[String, Hash[Symbol, Integer | String]]
+
+      private
+
+      def shared?: (String pane, String place) -> bool
+    end
+  end
+end

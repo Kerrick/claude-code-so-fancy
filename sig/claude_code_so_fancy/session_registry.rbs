@@ -1,0 +1,70 @@
+module ClaudeCodeSoFancy
+  # The panes running Claude Code sessions, shared by all of them.
+  #
+  # The registry keeps one entry for each pane: its color, its place (where
+  # the session works, such as +owner/name+), the title the title hook last
+  # gave it, the tint last applied to its terminal, and when a session was
+  # last seen there. A pane keeps its entry for GRACE seconds after its last
+  # session, so a session you restart in the same terminal gets the same color
+  # back. After that the pane is forgotten and its color is free.
+  #
+  # Every operation locks the file exclusively, reads it, and writes it back
+  # before it returns, so two sessions never take the same color or lose each
+  # other's changes. The file is JSON. Everything else comes from the caller:
+  # the path, the colors, the process table, and the time.
+  class SessionRegistry
+    # How many seconds a pane with no session keeps its entry.
+    GRACE: Integer
+
+    # Makes a registry that keeps its entries in the file at +path+, which it
+    # creates when missing. +colors+ lists the color codes to hand out, in
+    # order. +color_names+ maps a color code to its name. +processes+ says
+    # which panes run Claude Code. +now+ is the current time.
+    def initialize: (
+      path: String,
+      colors: Array[Integer],
+      color_names: Hash[Integer, String],
+      processes: ProcessTable,
+      now: Time
+    ) -> void
+
+    # Records that a session is in the pane now, at +place+, and returns the
+    # pane's entry. A pane with no entry takes +preferred+ if no other known
+    # pane holds it. Otherwise it takes the next color in the list after
+    # +preferred+ that no pane holds, wrapping around. When every color is
+    # held, it takes +preferred+. A pane that has an entry keeps its color.
+    def claim: (String pane, String place, Integer preferred) -> Entry
+
+    # The pane's entry, or +nil+ when the pane is unknown.
+    def entry: (String pane) -> Entry?
+
+    # What to call the session in the pane: its place, with " · " and its
+    # color's name after it when a session in another pane has the same
+    # place, such as "owner/name · green". Returns +nil+ for an unknown pane.
+    def name: (String pane) -> String?
+
+    # Records the title that was given to the session in the pane. Does
+    # nothing for an unknown pane.
+    def remember_title: (String pane, String title) -> nil
+
+    # Whether the title hook may replace +title+, the session's current
+    # title. It may when the session has no title (+nil+), when the title is
+    # the one the registry remembers, when it is the session's current place
+    # alone, or when it ends with " · " and the name of any color the
+    # registry knows. Returns +false+ for an unknown pane.
+    def own_title?: (String pane, String? title) -> bool
+
+    # Records that the session in the pane is ending. Forgets the pane's tint
+    # but keeps its color, so a session restarted there gets the tint again.
+    # Returns whether the pane had a tint.
+    def ended: (String pane) -> bool
+
+    # Records +hex+ as the pane's tint. Returns whether that changed the tint,
+    # which is +false+ for an unknown pane.
+    def retint: (String pane, String hex) -> bool
+
+    private
+
+    def update: [T] () { (Panes) -> T } -> T
+  end
+end

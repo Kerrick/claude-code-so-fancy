@@ -1,0 +1,31 @@
+module ClaudeCodeSoFancy
+  class SessionRegistry
+    # What the registry keeps about one pane.
+    #
+    # +color+ is the pane's color code. +title+ and +tint+ are +nil+ until
+    # set. +seen+ is the time, in whole seconds since the epoch, that a
+    # session was last seen in the pane.
+    class Entry < Data
+      attr_reader color: Integer
+      attr_reader place: String
+      attr_reader title: String?
+      attr_reader tint: String?
+      attr_reader seen: Integer
+
+      def self.new: (color: Integer, place: String, title: String?, tint: String?, seen: Integer) -> instance
+
+      # Reads an entry from what JSON parsing gave for it. Returns +nil+ when
+      # +raw+ lacks a color, place, or time of the right type. A title or tint
+      # of the wrong type counts as unset.
+      def self.parse: (Object raw) -> Entry?
+
+      def with: (?color: Integer, ?place: String, ?title: String?, ?tint: String?, ?seen: Integer) -> Entry
+
+      # The entry as it is written to the file: its fields that are set.
+      def stored: () -> Hash[Symbol, Integer | String]
+
+      # Whether +candidate+ is the entry's title or its place.
+      def called?: (String candidate) -> bool
+    end
+  end
+end
