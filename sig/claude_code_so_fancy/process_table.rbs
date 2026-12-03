@@ -1,0 +1,53 @@
+module ClaudeCodeSoFancy
+  # The machine's processes at one moment, enough to find Claude Code.
+  #
+  # A _pane_ is where a Claude Code session runs: the terminal of its process,
+  # which outlives the process when you restart Claude Code there, or
+  # <code>"pid N"</code> when the process has no terminal.
+  class ProcessTable
+    # One row of the listing.
+    class Row < Data
+      attr_reader parent: Integer
+      attr_reader tty: String?
+      attr_reader command: String
+
+      def self.new: (Integer parent, String? tty, String command) -> instance
+    end
+
+    LISTING_COMMAND: Array[String]
+    NO_TERMINAL: Array[String]
+
+    # Lists the machine's processes now, by running +command+ (the system's
+    # +ps+ by default), which must print one process per line as the pid, the
+    # parent pid, the terminal, and the command.
+    def self.snapshot: (?Array[String] command) -> ProcessTable
+
+    # Reads +listing+, the text of <code>ps -axo pid=,ppid=,tty=,comm=</code>.
+    # A terminal of <code>??</code> or <code>?</code> means the process has
+    # none. Lines that lack a pid, a parent, or a terminal are skipped.
+    def initialize: (String listing) -> void
+
+    # Whether the listing has a process with this pid.
+    def known?: (Integer pid) -> bool
+
+    # The terminal of the process, or +nil+ when it has none or is unknown.
+    def tty: (Integer pid) -> String?
+
+    # Whether the process runs a program named +claude+.
+    def claude?: (Integer pid) -> bool
+
+    # The pid of the Claude Code process that is +pid+ or one of its
+    # ancestors, nearest first, or +nil+ when there is none.
+    def claude_above: (Integer? pid) -> Integer?
+
+    # The pane the process runs in.
+    def pane: (Integer pid) -> String
+
+    # Whether a Claude Code process runs in the pane.
+    def claude_in?: (String pane) -> bool
+
+    private
+
+    def parse: (String line) -> [Integer, Row]?
+  end
+end
