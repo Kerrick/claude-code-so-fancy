@@ -82,6 +82,13 @@ module ClaudeCodeSoFancy
       assert_instance_of Commands::Check, command.build.call(@world)
     end
 
+    def test_registers_the_hook_command
+      command = CLI::COMMANDS.fetch("hook")
+
+      assert_match(/session event/, command.summary)
+      assert_instance_of Commands::Hook, command.build.call(@world)
+    end
+
     def test_main_runs_against_the_real_streams
       out, err = capture_io { assert_equal 0, CLI.main(["--help"], commands:) }
 

@@ -7,6 +7,7 @@ module ClaudeCodeSoFancy
   module Commands
     autoload :Check, File.join(__dir__.to_s, "commands", "check")
     autoload :Install, File.join(__dir__.to_s, "commands", "install")
+    autoload :Hook, File.join(__dir__.to_s, "commands", "hook")
     autoload :Statusline, File.join(__dir__.to_s, "commands", "statusline")
   end
 
@@ -25,6 +26,8 @@ module ClaudeCodeSoFancy
         -> (world) { Commands::Statusline.new(world) }),
       "check" => Command.new("Print each problem with the configuration, and exit 1 if there are any",
         -> (world) { Commands::Check.new(world) }),
+      "hook" => Command.new("Handle a session event, as Claude Code runs it",
+        -> (world) { Commands::Hook.new(world) }),
     }.freeze
 
     def self.main(argv, commands: COMMANDS) = new(World.live, commands).run(argv)

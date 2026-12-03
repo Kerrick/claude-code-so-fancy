@@ -1,0 +1,39 @@
+module ClaudeCodeSoFancy
+  module Commands
+    # The `hook` command: what Claude Code runs on a session's events. It
+    # reads the event as JSON from standard input and acts on its
+    # `hook_event_name`.
+    #
+    # - `SessionStart` and `UserPromptSubmit` name the session after its place,
+    #   when the `titles` feature is on. The command prints JSON that sets the
+    #   session's title (`sessionTitle`) when the title should change.
+    # - `Notification` says aloud which session needs you, when the `voice`
+    #   feature is on and the notification is an idle prompt, a permission
+    #   prompt, or a request from an MCP server.
+    # - `SessionEnd` returns the terminal's background to the theme's when the
+    #   session had tinted it.
+    #
+    # Any other event does nothing, without reading the configuration or the
+    # registry. A hook must never fail a session, so the command always exits
+    # with status 0. When the work fails, it prints nothing on standard
+    # output and the kind of the error on standard error, which Claude Code
+    # shows only in its debug log.
+    class Hook
+      # The objects that touch the computer: git, `say`, and the terminals.
+      attr_reader edges: Hooks::Edges
+
+      # Makes a command that works in `world`. Tests pass `edges` that touch
+      # nothing. By default they are the real ones (see Hooks::Edges.live).
+      def initialize: (World world, ?Hooks::Edges edges) -> void
+
+      # Handles the event on `world`'s standard input and returns the exit
+      # status, which is always 0. Takes no arguments, and ignores any it is
+      # given. Input that isn't JSON counts as an event with no handler.
+      def call: (Array[String] _arguments) -> Integer
+
+      private
+
+      @world: World
+    end
+  end
+end
