@@ -1,0 +1,33 @@
+module ClaudeCodeSoFancy
+  # A session's name, as words to say aloud.
+  #
+  # A speech engine reads `setdef/runbook` or `RatatuiRuby` badly, so this
+  # puts a space wherever a person would pause. Slashes, underscores,
+  # hyphens, and the dot that comes before a color become spaces. A capital
+  # letter after a lowercase letter or a digit starts a new word, and so does
+  # a capital that begins a word of three or more letters after a run of
+  # capitals. An acronym stays whole.
+  class SpokenName < Data
+    # The name as it appears in the session's title, such as
+    # `setdef/runbook · green`.
+    attr_reader name: String
+
+    def self.new: (name: String) -> SpokenName
+                | (String name) -> SpokenName
+
+    # The characters that become spaces.
+    SEPARATORS: String
+
+    # The gap between a lowercase letter or a digit and a capital.
+    AFTER_LOWERCASE_OR_DIGIT: Regexp
+
+    # The gap between a capital and a capitalized word of three or more letters.
+    BEFORE_CAPITALIZED_WORD: Regexp
+
+    # Returns the words, with single spaces and none at either end. `HTTPServer`
+    # is `HTTP Server`. `HTTP`, `URLs`, and `HTTP server` come back as they
+    # are. `setdef/runbook · green` is `setdef runbook green`. An empty name
+    # gives an empty string.
+    def to_s: () -> String
+  end
+end

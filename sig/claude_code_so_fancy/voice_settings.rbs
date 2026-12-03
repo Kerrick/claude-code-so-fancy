@@ -27,5 +27,12 @@ module ClaudeCodeSoFancy
 
     def self.new: (colors: Hash[String, String], days: Array[DayVoice]) -> VoiceSettings
                 | (Hash[String, String] colors, Array[DayVoice] days) -> VoiceSettings
+
+    # The voice for an alert from a session whose color is named `color`
+    # (`nil` when the color is unknown), on the day of `today`. The voice for
+    # that month and day wins over the color's. When the file lists two voices
+    # for one day, the first wins. Returns `nil` when nothing applies, which
+    # means the system's voice.
+    def voice_for: (String? color, Time today) -> String?
   end
 end
