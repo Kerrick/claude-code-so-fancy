@@ -20,6 +20,16 @@ module ClaudeCodeSoFancy
     # When the usage file feature is on, the command also writes the figures
     # to the configured path (see UsageFile).
     #
+    # When the tint feature is on, and the Claude Code process has a terminal,
+    # the command also sets the terminal's background to the session's color
+    # mixed into the background of the theme that matches the system's
+    # appearance (see Tint). It writes only when the tint has changed since
+    # the last time, so a session that keeps its color and the appearance
+    # writes once. A theme that can't be read or lacks what the tint needs, or
+    # a terminal that can't be written, leaves the terminal as it is, and
+    # the command reports it on standard error, as it does the other
+    # failures.
+    #
     # The command exits 0 whatever goes wrong with the state folder or the
     # usage file: it prints the line anyway, in the preferred color if the
     # registry failed, and names the failed step and the error's class on
@@ -44,13 +54,15 @@ module ClaudeCodeSoFancy
 
       def width: () -> Integer
 
-      def color: (Session session, Pathname state, Time now) -> Integer
+      def color: (Session session, Config config, Time now) -> Integer
 
-      def claim: (String place, Integer preferred, Pathname state, Time now) -> Integer?
+      def claim: (String place, Integer preferred, Config config, Time now) -> Integer?
+
+      def tint: (Config config, SessionRegistry registry, String pane, String? tty, Integer color) -> void
 
       def record_usage: (Config config, Session session, Time now) -> void
 
-      def complain: (String what, SystemCallError error) -> void
+      def complain: (String what, StandardError error) -> void
     end
   end
 end

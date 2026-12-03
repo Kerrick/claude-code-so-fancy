@@ -23,10 +23,19 @@ module ClaudeCodeSoFancy
         def available?(_program) = true
       end
 
-      Fake = Struct.new(:stdin, :stdout, :stderr, :env, :ppid, :folders, :now, :config, :processes)
+      # A theme whose palette is one color throughout, so that the tint at
+      # strength 1 is that color whichever color the session has.
+      LIGHT_THEME = "background = #ffffff\n#{[1, 2, 3, 4, 5, 6, 12].map { |n| "palette = #{n}=#ff0000\n" }.join}".freeze
+      DARK_THEME = "background = #000000\n#{[1, 2, 3, 4, 5, 6, 12].map { |n| "palette = #{n}=#00aa00\n" }.join}".freeze
+
+      Fake = Struct.new(:stdin, :stdout, :stderr, :env, :ppid, :folders, :now, :config, :processes, :appearance,
+        :terminal)
 
       def setup
         @dir = Pathname(Dir.mktmpdir)
+        @dark = false
+        @devices = @dir.join("dev").tap(&:mkpath)
+        @devices.join("ttys001").write("")
         @folders = Folders.new(home: @dir, config: @dir.join("config"), state: @dir.join("state", "deep"))
         @stdout = StringIO.new
         @stderr = StringIO.new
@@ -45,7 +54,8 @@ module ClaudeCodeSoFancy
 
       def run_command(input = JSON.generate(SESSION), config: "", env: { "COLUMNS" => "80" }, processes: claude_in("ttys001"))
         settings = Config.parse(config, folders: @folders, programs: Programs.new)
-        world = Fake.new(StringIO.new(input), @stdout, @stderr, env, 101, @folders, NOW, settings, processes)
+        world = Fake.new(StringIO.new(input), @stdout, @stderr, env, 101, @folders, NOW, settings, processes,
+          -> { Appearance.new(dark: @dark) }, Terminal.new(@devices))
         Statusline.new(world).call([])
       end
 
@@ -160,7 +170,8 @@ module ClaudeCodeSoFancy
       def test_writes_no_usage_file_when_the_feature_is_on_but_no_path_is_set
         settings = Config.parse("", folders: @folders, programs: Programs.new)
           .then { |config| config.with(features: config.features.with(usage_file: true)) }
-        world = Fake.new(StringIO.new("{}"), @stdout, @stderr, {}, 101, @folders, NOW, settings, claude_in("ttys001"))
+        world = Fake.new(StringIO.new("{}"), @stdout, @stderr, {}, 101, @folders, NOW, settings, claude_in("ttys001"),
+          -> { Appearance.new(dark: false) }, Terminal.new(@devices))
 
         assert_equal 0, Statusline.new(world).call([])
         assert_empty @stderr.string
@@ -189,6 +200,98 @@ module ClaudeCodeSoFancy
 
         assert_equal [0, line], [status, @stdout.string]
         assert_match(/\Aclaude_code_so_fancy: could not record the session's color: Errno::\w+\n\z/, @stderr.string)
+      end
+
+      def tint_config(themes: true)
+        @dir.join("light").write(LIGHT_THEME)
+        @dir.join("dark").write(DARK_THEME)
+        files = "  light_theme: #{@dir.join('light')}\n  dark_theme: #{@dir.join('dark')}\n" if themes
+        "features:\n  tint: true\ntint:\n  strength: 1.0\n#{files}"
+      end
+
+      def terminal_text = @devices.join("ttys001").read
+
+      def tint_of(pane = "ttys001") = registry.fetch(pane)["tint"]
+
+      def test_tints_the_terminal_with_the_light_themes_color_in_a_light_appearance
+        run_command(config: tint_config)
+
+        assert_equal "\e]11;#ff0000\a", terminal_text
+        assert_equal "#ff0000", tint_of
+      end
+
+      def test_tints_with_the_dark_theme_in_a_dark_appearance
+        @dark = true
+        run_command(config: tint_config)
+
+        assert_equal "\e]11;#00aa00\a", terminal_text
+      end
+
+      def test_writes_the_tint_once_while_it_stays_the_same
+        run_command(config: tint_config)
+        @devices.join("ttys001").write("")
+        run_command(config: tint_config)
+
+        assert_equal "", terminal_text
+      end
+
+      def test_tints_again_when_the_appearance_changes
+        run_command(config: tint_config)
+        @devices.join("ttys001").write("")
+        @dark = true
+        run_command(config: tint_config)
+
+        assert_equal "\e]11;#00aa00\a", terminal_text
+        assert_equal "#00aa00", tint_of
+      end
+
+      def test_does_not_tint_when_the_feature_is_off
+        run_command(config: tint_config.sub("tint: true", "tint: false"))
+
+        assert_equal "", terminal_text
+        assert_nil tint_of
+      end
+
+      def test_does_not_tint_without_a_claude_process
+        run_command(config: tint_config, processes: ProcessTable.new("101 1 ttys001 sh\n"))
+
+        assert_equal "", terminal_text
+      end
+
+      def test_does_not_tint_a_session_that_has_no_terminal
+        run_command(config: tint_config, processes: ProcessTable.new("100 1 ?? claude\n101 100 ?? sh\n"))
+
+        assert_equal "", terminal_text
+        assert_nil tint_of("pid 100")
+      end
+
+      def test_prints_the_line_and_says_so_when_a_theme_cannot_be_read
+        config = tint_config
+        @dir.join("light").delete
+        status = run_command(config:)
+
+        assert_equal [0, line], [status, @stdout.string]
+        assert_equal "", terminal_text
+        assert_nil tint_of
+        assert_equal "claude_code_so_fancy: could not tint the terminal: Errno::ENOENT\n", @stderr.string
+      end
+
+      def test_prints_the_line_and_says_so_when_a_theme_lacks_what_the_tint_needs
+        config = tint_config
+        @dir.join("light").write("")
+        status = run_command(config:)
+
+        assert_equal [0, line], [status, @stdout.string]
+        assert_equal "claude_code_so_fancy: could not tint the terminal: ClaudeCodeSoFancy::Tint::ThemeError\n",
+          @stderr.string
+      end
+
+      def test_prints_the_line_and_says_so_when_the_terminal_cannot_be_written
+        @devices.join("ttys001").delete
+        status = run_command(config: tint_config)
+
+        assert_equal [0, line], [status, @stdout.string]
+        assert_equal "claude_code_so_fancy: could not tint the terminal: Errno::ENOENT\n", @stderr.string
       end
     end
   end

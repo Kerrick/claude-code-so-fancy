@@ -21,8 +21,8 @@ module ClaudeCodeSoFancy
 
     def world(env: {})
       World.new(stdin: StringIO.new, stdout: StringIO.new, stderr: StringIO.new, env:, clock: -> { NOW }, ppid: 42,
-        program: "/gems/bin/claude_code_so_fancy",
-        folders: @folders, snapshot: -> { ProcessTable.new("") })
+        program: "/gems/bin/claude_code_so_fancy", folders: @folders, snapshot: -> { ProcessTable.new("") },
+        appearance: -> { Appearance.new(dark: false) }, terminal: Terminal.new(@dir))
     end
 
     def test_live_uses_the_process_streams_environment_and_parent
@@ -48,6 +48,13 @@ module ClaudeCodeSoFancy
 
       assert_in_delta Time.now, world.now, 5
       assert_instance_of ProcessTable, world.processes
+    end
+
+    def test_live_asks_the_system_for_its_appearance_and_writes_to_the_terminals_in_dev
+      world = World.live
+
+      assert_instance_of Appearance, world.appearance.call
+      assert_equal Pathname("/dev"), world.terminal.devices
     end
 
     def test_now_reads_the_clock_each_time_it_is_asked

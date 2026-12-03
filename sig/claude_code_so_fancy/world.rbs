@@ -1,9 +1,9 @@
 module ClaudeCodeSoFancy
   # What a command touches outside the program: its streams, environment,
-  # clock, parent process, program, folders, and the list of processes on the
-  # machine. A command takes a World, so a test can pass in fakes and run the
-  # command with no terminal, no clock, and no files. World.live is the one
-  # built from the running process.
+  # clock, parent process, program, folders, the list of processes on the
+  # machine, the system's appearance, and its terminals. A command takes a
+  # World, so a test can pass in fakes and run the command with no terminal, no
+  # clock, and no files. World.live is the one built from the running process.
   class World < Data
     # Where a command reads its input.
     attr_reader stdin: IO | StringIO
@@ -35,8 +35,15 @@ module ClaudeCodeSoFancy
     # needs one.
     attr_reader snapshot: ^() -> ProcessTable
 
-    def self.new: (stdin: IO | StringIO, stdout: IO | StringIO, stderr: IO | StringIO, env: Hash[String, String], clock: ^() -> Time, ppid: Integer, program: String, folders: Folders, snapshot: ^() -> ProcessTable) -> World
-                | (IO | StringIO stdin, IO | StringIO stdout, IO | StringIO stderr, Hash[String, String] env, ^() -> Time clock, Integer ppid, String program, Folders folders, ^() -> ProcessTable snapshot) -> World
+    # Answers `call` with the system's Appearance at that moment. Reading it
+    # can start a process, so a command asks only when it needs it.
+    attr_reader appearance: ^() -> Appearance
+
+    # The terminals that a command can write to.
+    attr_reader terminal: Terminal
+
+    def self.new: (stdin: IO | StringIO, stdout: IO | StringIO, stderr: IO | StringIO, env: Hash[String, String], clock: ^() -> Time, ppid: Integer, program: String, folders: Folders, snapshot: ^() -> ProcessTable, appearance: ^() -> Appearance, terminal: Terminal) -> World
+                | (IO | StringIO stdin, IO | StringIO stdout, IO | StringIO stderr, Hash[String, String] env, ^() -> Time clock, Integer ppid, String program, Folders folders, ^() -> ProcessTable snapshot, ^() -> Appearance appearance, Terminal terminal) -> World
 
     # Returns a World of the running process: its standard streams, its
     # environment, the clock, its parent, its program, and the folders for this

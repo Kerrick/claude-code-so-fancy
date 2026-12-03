@@ -1,0 +1,46 @@
+module ClaudeCodeSoFancy
+  # A terminal background that carries a faint wash of a session's color.
+  #
+  # The background is the background of the theme that matches the
+  # appearance, moved toward the theme's palette color for the session's SGR
+  # color code by the configured strength. A theme is a text file with a
+  # `background = #rrggbb` line and a `palette = N=#rrggbb` line for each
+  # palette entry N, as Ghostty reads it. Other lines are ignored.
+  class Tint
+    # Raised when a theme can't give the tint what it needs: no theme is set,
+    # or the file has no background or no palette entry for the color.
+    class ThemeError < StandardError
+    end
+
+    # Matches the `background` line of a theme.
+    BACKGROUND: Regexp
+
+    # Matches a `palette` line of a theme.
+    PALETTE: Regexp
+
+    # Makes a Tint from the strength and the two theme files in `settings`.
+    def initialize: (TintSettings settings) -> void
+
+    # Returns the background for the session color `code` (one of
+    # Palette::COLORS) as `#rrggbb`, from the dark theme when `dark` is true
+    # and from the light theme otherwise. A strength of 0 gives the theme's
+    # background, and 1 gives the palette color. Reads the one theme file
+    # each time it is called. Raises ThemeError for a theme that lacks what
+    # it needs, and SystemCallError for a file that can't be read.
+    def hex: (Integer code, dark: bool) -> String
+
+    private
+
+    @settings: TintSettings
+
+    def path: (bool dark) -> Pathname
+
+    def palette: (String theme) -> Hash[Integer, String]
+
+    def index: (Integer code) -> Integer
+
+    def rgb: (String hex) -> Array[Integer]
+
+    def mix: (Array[Integer] base, Array[Integer] ink) -> String
+  end
+end

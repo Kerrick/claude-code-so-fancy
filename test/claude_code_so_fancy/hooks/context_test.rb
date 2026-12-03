@@ -23,7 +23,8 @@ module ClaudeCodeSoFancy
 
       def build(env: { "PATH" => "" }, table: ProcessTable.new(""))
         world = World.new(stdin: StringIO.new, stdout: StringIO.new, stderr: StringIO.new, env:, clock: -> { NOW },
-          ppid: 77, program: "/bin/hook", folders: @folders, snapshot: -> { table })
+          ppid: 77, program: "/bin/hook", folders: @folders, snapshot: -> { table },
+          appearance: -> { Appearance.new(dark: false) }, terminal: Terminal.new(@dir))
         Context.build(world, EDGES)
       end
 

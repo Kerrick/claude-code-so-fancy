@@ -1,0 +1,27 @@
+module ClaudeCodeSoFancy
+  # Whether the system shows light or dark windows. On macOS it is the setting
+  # in System Settings; on any other system it is light, because the gem has
+  # no way to read that system's setting.
+  class Appearance < Data
+    # The command that prints macOS's style, which is `Dark` in dark mode.
+    COMMAND: Array[String]
+
+    attr_reader dark: bool
+
+    def self.new: (dark: bool) -> Appearance
+                | (bool dark) -> Appearance
+
+    # Returns the system's appearance now, by running `command` on macOS
+    # (`platform` is Ruby's platform name). A command that fails, is missing,
+    # or prints anything but `Dark` means light. Runs nothing on other
+    # systems. Takes the time of one process start on macOS.
+    def self.current: (?platform: String, ?command: Array[String]) -> Appearance
+
+    # Whether `command` prints `Dark`. A command that can't run, such as a
+    # missing one, doesn't.
+    def self.dark_style?: (Array[String] command) -> bool
+
+    # Whether the appearance is dark.
+    def dark?: () -> bool
+  end
+end
