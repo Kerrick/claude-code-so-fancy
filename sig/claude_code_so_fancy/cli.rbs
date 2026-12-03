@@ -1,4 +1,9 @@
 module ClaudeCodeSoFancy
+  # The subcommands, one class each. A class loads when its command first
+  # runs.
+  module Commands
+  end
+
   # Runs the subcommand that the command line names, as in
   # `claude_code_so_fancy statusline`. The executable calls CLI.main and exits
   # with the status it returns.
@@ -7,17 +12,24 @@ module ClaudeCodeSoFancy
   # and returns its exit status. CLI builds a command from a World only when
   # the command line names it, and a command's code loads then too.
   class CLI
+    # What CLI runs: a command that takes its arguments and returns its exit
+    # status.
+    interface _Command
+      def call: (Array[String] arguments) -> Integer
+    end
+
     # A subcommand: a line that says what it does, which `--help` lists, and
     # a block that builds it from a World.
     class Command < Data
       attr_reader summary: String
-      attr_reader build: ^(World) -> ^(Array[String]) -> Integer
+      attr_reader build: ^(World) -> _Command
 
-      def self.new: (summary: String, build: ^(World) -> ^(Array[String]) -> Integer) -> Command
-                  | (String summary, ^(World) -> ^(Array[String]) -> Integer build) -> Command
+      def self.new: (summary: String, build: ^(World) -> _Command) -> Command
+                  | (String summary, ^(World) -> _Command build) -> Command
     end
 
-    # The subcommands, by name. Each registers on one line.
+    # The subcommands, by name. Each registers on one line. A command class
+    # also registers an autoload in Commands.
     COMMANDS: Hash[String, Command]
 
     # Runs the command that `argv` names against the running process, and

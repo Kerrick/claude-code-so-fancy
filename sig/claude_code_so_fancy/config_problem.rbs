@@ -20,5 +20,11 @@ module ClaudeCodeSoFancy
     # One line for a person: the file, the key, and the message, separated by
     # colons. A problem with no key leaves the key out.
     def to_s: () -> String
+
+    # The same line, safe to print: each control character, such as an escape
+    # or a newline, is written as an escape sequence like `\e` or `\n`, and
+    # each byte that isn't valid text becomes U+FFFD. The line has no
+    # newline in it.
+    def escaped: () -> String
   end
 end

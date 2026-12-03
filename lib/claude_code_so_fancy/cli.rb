@@ -3,6 +3,11 @@
 require_relative "world"
 
 module ClaudeCodeSoFancy
+  # The subcommands, each in a file that loads when the command first runs.
+  module Commands
+    autoload :Check, File.join(__dir__.to_s, "commands", "check")
+  end
+
   # Runs the subcommand that the command line names.
   class CLI
     # A subcommand: what it does, in a line, and how to build it from a World.
@@ -11,8 +16,10 @@ module ClaudeCodeSoFancy
     # Each subcommand registers on one line here. A command loads only when it
     # runs, so one that Claude Code starts every few seconds pays only for what
     # it uses.
-    COMMANDS = {} #: Hash[String, Command]
-    COMMANDS.freeze
+    COMMANDS = {
+      "check" => Command.new("Print each problem with the configuration, and exit 1 if there are any",
+        -> (world) { Commands::Check.new(world) }),
+    }.freeze
 
     def self.main(argv, commands: COMMANDS) = new(World.live, commands).run(argv)
 

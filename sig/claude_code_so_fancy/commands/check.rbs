@@ -1,0 +1,22 @@
+module ClaudeCodeSoFancy
+  module Commands
+    # The `check` command: prints what is wrong with the configuration.
+    #
+    # It prints each problem on a line of its own to standard output, with
+    # control characters written as escape sequences, and exits 1. When there
+    # is none, it prints a line that says so, and exits 0. The command reads
+    # the configuration file and changes nothing.
+    class Check
+      # Makes a command that reads the configuration from `world`.
+      def initialize: (World world) -> void
+
+      # Runs the command and returns its exit status. Takes no arguments, and
+      # ignores any it is given.
+      def call: (Array[String] _arguments) -> Integer
+
+      private
+
+      @world: World
+    end
+  end
+end

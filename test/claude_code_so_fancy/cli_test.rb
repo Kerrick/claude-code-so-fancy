@@ -7,11 +7,12 @@ module ClaudeCodeSoFancy
   # CLI maps a subcommand's name to the command that runs it.
   class CLITest < Minitest::Test
     Ran = Struct.new(:arguments, :world)
+    Streams = Struct.new(:stdout, :stderr)
 
     def setup
       @stdout = StringIO.new
       @stderr = StringIO.new
-      @world = World.new(stdout: @stdout, stderr: @stderr)
+      @world = Streams.new(@stdout, @stderr)
       @ran = []
     end
 
@@ -67,8 +68,11 @@ module ClaudeCodeSoFancy
       assert_equal [0, "Usage: claude_code_so_fancy COMMAND [ARGUMENTS]\n\nCommands:\n"], [status, @stdout.string]
     end
 
-    def test_registers_commands_in_a_hash
-      assert_instance_of Hash, CLI::COMMANDS
+    def test_registers_the_check_command
+      command = CLI::COMMANDS.fetch("check")
+
+      assert_match(/configuration/, command.summary)
+      assert_instance_of Commands::Check, command.build.call(@world)
     end
 
     def test_main_runs_against_the_real_streams
@@ -85,16 +89,6 @@ module ClaudeCodeSoFancy
           greet  Say hello
           go     Go
       USAGE
-    end
-  end
-
-  # World carries the program's streams.
-  class WorldTest < Minitest::Test
-    def test_live_uses_the_process_streams
-      world = World.live
-
-      assert_same $stdout, world.stdout
-      assert_same $stderr, world.stderr
     end
   end
 end
