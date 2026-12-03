@@ -255,6 +255,21 @@ module ClaudeCodeSoFancy
         assert_equal "#00aa00", tint_of
       end
 
+      def test_tints_and_prints_nothing_when_only_the_status_line_is_off
+        status = run_command(config: tint_config.sub("tint: true", "tint: true\n  status_line: false"))
+
+        assert_equal [0, "", "", "\e]11;#ff0000\a"], [status, @stdout.string, @stderr.string, terminal_text]
+        assert_equal({ "ttys001" => { "color" => place_color, "place" => "app", "seen" => NOW.to_i, "tint" => "#ff0000" } },
+          registry)
+      end
+
+      def test_claims_nothing_and_prints_nothing_when_both_the_status_line_and_the_tint_are_off
+        status = run_command(config: tint_config.sub("tint: true", "tint: false\n  status_line: false"))
+
+        assert_equal [0, "", "", ""], [status, @stdout.string, @stderr.string, terminal_text]
+        refute @folders.state.exist?
+      end
+
       def test_does_not_tint_when_the_feature_is_off
         run_command(config: tint_config.sub("tint: true", "tint: false"))
 

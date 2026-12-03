@@ -25,14 +25,19 @@ module ClaudeCodeSoFancy
         config = @world.config
         session = Session.new(parse(@world.stdin.read.to_s))
         now = @world.now
-        print_line(config, session, now) if config.features.status_line
+        show(config, session, now)
         record_usage(config, session, now)
         0
       end
 
-      private def print_line(config, session, now)
+      # The status line and the tint each need the session's color, so the pane
+      # is claimed when either is on, and only the status line prints.
+      private def show(config, session, now)
+        features = config.features
+        return unless features.status_line || features.tint
+
         color = color(session, config, now)
-        @world.stdout.puts(StatusLine.new(session, color, width, now, flagged: !config.problems.empty?))
+        @world.stdout.puts(StatusLine.new(session, color, width, now, flagged: !config.problems.empty?)) if features.status_line
       end
 
       # Claude Code's JSON, or nothing when it isn't JSON, which a Session
