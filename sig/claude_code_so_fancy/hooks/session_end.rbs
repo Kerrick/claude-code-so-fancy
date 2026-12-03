@@ -1,0 +1,17 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Cleans up when a session ends. The registry forgets the pane's tint but
+    # keeps its color, so a session that you restart there gets both back. When
+    # the pane had a tint, the terminal's background goes back to the theme's.
+    class SessionEnd < Handler
+      # The escape sequence that resets the terminal's background color to the
+      # theme's (OSC 111).
+      RESET_BACKGROUND: String
+
+      # Tells the registry that the session ended. When the registry says the
+      # pane had a tint and the pane has a terminal, writes RESET_BACKGROUND to
+      # that terminal. Returns `nil`.
+      def call: () -> nil
+    end
+  end
+end

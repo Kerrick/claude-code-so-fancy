@@ -1,0 +1,25 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Anything that can start a program and go on without it.
+    interface _Spawner
+      # Starts the program that is the first item of `command`, with the rest as
+      # its arguments, and returns a thread that ends when the program does.
+      def detached: (Array[String] command) -> Thread
+    end
+
+    # Starts programs for a hook without making it wait. A hook that waits
+    # holds up Claude Code, so a program that takes seconds, such as one that
+    # speaks, must run in the background.
+    class Spawner
+      # The program gets no input and its output goes nowhere.
+      QUIET: Hash[Symbol, String]
+
+      # Starts `command[0]` with the arguments `command[1..]`, found on the
+      # PATH when it has no folder part. No shell reads the command, so no
+      # argument can run anything else. Returns the thread that reaps the
+      # program, which a caller may ignore or join. Raises `SystemCallError`
+      # when the program can't start, such as `Errno::ENOENT` for a missing one.
+      def detached: (Array[String] command) -> Thread
+    end
+  end
+end

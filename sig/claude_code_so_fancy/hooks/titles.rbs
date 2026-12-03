@@ -1,0 +1,31 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Names a session after its place when it starts and each time you send a
+    # message, so the terminal's title says where the session works. When a
+    # session in another pane shares the place, the title adds this session's
+    # color, as in `setdef/runbook · green`.
+    #
+    # A title that you gave the session yourself, with `/rename` or `--name`,
+    # stays. The gem replaces a title only when it is the session's place,
+    # the last title the gem gave, or a place followed by a color's name.
+    #
+    # Does nothing when the `titles` feature is off.
+    class Titles < Handler
+      # At `SessionStart`, records the session's place from its folder. Then,
+      # when the gem may replace the current title and it differs from the session's
+      # name, returns the JSON that sets the title (`sessionTitle`) for the
+      # event. Returns `nil` when the title is already right, is yours, or the
+      # pane has no place yet. The name is remembered either way, with control
+      # characters removed.
+      def call: () -> String?
+
+      private
+
+      def claim: () -> void
+
+      def retitle: () -> String?
+
+      def output: (String title) -> String
+    end
+  end
+end

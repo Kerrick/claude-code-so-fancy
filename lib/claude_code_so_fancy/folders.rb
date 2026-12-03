@@ -17,5 +17,9 @@ module ClaudeCodeSoFancy
     def config_file
       config.join("config.yml")
     end
+
+    def registry_file
+      state.join("sessions.json")
+    end
   end
 end

@@ -1,0 +1,25 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Says aloud which session needs you, when Claude Code would notify you
+    # because you seem to be away. The words are `Claude is done in NAME.` for
+    # an idle session, and `Claude needs you in NAME.` for a permission
+    # prompt or a request from an MCP server, where NAME is the session's name
+    # as a SpokenName. It speaks whether or not the session's tab is focused.
+    #
+    # The voice is the one that the configuration gives for the session's
+    # color, or the one it gives for today's date, which wins. With neither,
+    # the system's voice speaks. The hook starts `say` and returns at once.
+    #
+    # Does nothing when the `voice` feature is off.
+    class SpokenAlert < Handler
+      # What Claude does, in the words of the alert, for each kind of
+      # notification that gets one.
+      WHAT_CLAUDE_DOES: Hash[String, String]
+
+      # Starts `say` for a notification of a kind in WHAT_CLAUDE_DOES, and
+      # returns `nil`. Does nothing for another kind, or for a pane the
+      # registry doesn't know.
+      def call: () -> nil
+    end
+  end
+end

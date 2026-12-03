@@ -1,0 +1,26 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # The three objects that let a hook change the computer: ask git where a
+    # repository came from, start a program, and write to a terminal. Edges.live
+    # holds the real ones. A test passes stand-ins.
+    class Edges < Data
+      # Says where a folder's repository came from.
+      attr_reader origin: _Origin
+
+      # Starts programs without waiting for them.
+      attr_reader spawner: _Spawner
+
+      # Writes to terminals.
+      attr_reader terminal: _Terminal
+
+      def self.new: (origin: _Origin, spawner: _Spawner, terminal: _Terminal) -> Edges
+                  | (_Origin origin, _Spawner spawner, _Terminal terminal) -> Edges
+
+      # The folder of the computer's terminal devices.
+      DEVICES: Pathname
+
+      # The real edges: Git, Spawner, and a Terminal for the devices in `/dev`.
+      def self.live: () -> Edges
+    end
+  end
+end

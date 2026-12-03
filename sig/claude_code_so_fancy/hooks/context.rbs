@@ -1,0 +1,46 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Everything a hook reads from the computer or changes on it, gathered in
+    # one place so that a test can pass stand-ins.
+    class Context < Data
+      # The person's preferences, which say which hooks run.
+      attr_reader config: Config
+
+      # The panes that sessions on this computer hold, shared by all of them.
+      attr_reader registry: SessionRegistry
+
+      # The computer's processes at one moment.
+      attr_reader processes: ProcessTable
+
+      # The pid of the process that started the hook, which is Claude Code or
+      # a process that Claude Code started. The hook finds its session by
+      # looking for Claude Code at this pid or above it.
+      attr_reader parent: Integer
+
+      # Says where a folder's repository came from.
+      attr_reader origin: _Origin
+
+      # Starts programs without waiting for them.
+      attr_reader spawner: _Spawner
+
+      # Writes to terminals.
+      attr_reader terminal: _Terminal
+
+      # The current time.
+      attr_reader now: Time
+
+      def self.new: (config: Config, registry: SessionRegistry, processes: ProcessTable, parent: Integer, origin: _Origin, spawner: _Spawner, terminal: _Terminal, now: Time) -> Context
+                  | (Config config, SessionRegistry registry, ProcessTable processes, Integer parent, _Origin origin, _Spawner spawner, _Terminal terminal, Time now) -> Context
+
+      def with: (?config: Config, ?registry: SessionRegistry, ?processes: ProcessTable, ?parent: Integer, ?origin: _Origin, ?spawner: _Spawner, ?terminal: _Terminal, ?now: Time) -> Context
+
+      # Gathers a hook's surroundings from `world` and `edges`: the
+      # configuration, a registry in the state folder that uses the palette's
+      # colors and names, the processes and the time now, and the parent
+      # process. Creates the state folder when it is missing, reads the
+      # configuration file, and lists the computer's processes. Raises
+      # `SystemCallError` when the state folder can't be made.
+      def self.build: (World world, Edges edges) -> Context
+    end
+  end
+end

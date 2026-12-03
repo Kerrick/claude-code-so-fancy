@@ -1,0 +1,34 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # What Claude Code tells a hook, read from the JSON on standard input.
+    #
+    # Claude Code leaves out what doesn't apply to an event, so every reader
+    # returns `nil` for a field that is missing or isn't text. Text that isn't
+    # JSON, or isn't a JSON object, has no fields.
+    class Input
+      # Reads `text`, the JSON that Claude Code sent. Never raises.
+      def self.parse: (String text) -> Input
+
+      # Makes input from `data`, the parsed JSON object.
+      def initialize: (Hash[String, Session::json] data) -> void
+
+      # The name of the event that fired, such as `SessionStart`.
+      def event: () -> String?
+
+      # The folder Claude Code was working in when the event fired.
+      def cwd: () -> String?
+
+      # The session's title when it has a custom one, such as one from
+      # `/rename` or `--name`, or one that a hook set.
+      def session_title: () -> String?
+
+      # Which kind of notification fired, such as `idle_prompt`. Only
+      # `Notification` events have one.
+      def notification_type: () -> String?
+
+      private
+
+      def text: (String key) -> String?
+    end
+  end
+end

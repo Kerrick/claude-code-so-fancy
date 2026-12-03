@@ -29,6 +29,12 @@ class FoldersTest < Minitest::Test
     assert_equal Pathname("/config").join("config.yml"), folders.config_file
   end
 
+  def test_names_the_registry_file_in_the_state_folder
+    folders = ClaudeCodeSoFancy::Folders.from_strategy(strategy)
+
+    assert_equal folders.state.join("sessions.json"), folders.registry_file
+  end
+
   def test_discover_finds_folders_named_for_the_app
     folders = ClaudeCodeSoFancy::Folders.discover
 

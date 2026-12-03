@@ -1,0 +1,36 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Anything that can write text to a terminal.
+    interface _Terminal
+      # Writes `text` to the terminal `tty`, as `ps` prints it, such as
+      # `ttys001` or `pts/0`.
+      def write: (String tty, String text) -> void
+    end
+
+    # Writes to the terminals in a folder of devices, which is `/dev` on a
+    # real computer.
+    #
+    # A hook has no terminal, because Claude Code runs it in a
+    # session that has none. To reach the terminal where a session runs, a
+    # hook writes to that terminal's device.
+    class Terminal
+      # What a terminal's name looks like in `ps`: letters and digits, or
+      # those and a folder, as `pts/0`.
+      DEVICE_NAME: Regexp
+
+      # The folder of devices.
+      attr_reader devices: Pathname
+
+      # Makes a writer for the devices in `devices`.
+      def initialize: (Pathname devices) -> void
+
+      # Writes `text` to the end of the device `tty` in the folder of devices.
+      # Writes nothing, and says nothing, for a name that isn't a terminal's
+      # (one with a `..`, a newline, or anything but letters and digits, and
+      # then a slash and digits). Never creates the device: a terminal that is
+      # gone raises `Errno::ENOENT`, and one that can't be written to raises
+      # another `SystemCallError`.
+      def write: (String tty, String text) -> void
+    end
+  end
+end

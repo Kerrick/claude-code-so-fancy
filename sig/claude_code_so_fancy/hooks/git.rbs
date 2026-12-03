@@ -1,0 +1,25 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Anything that can say where a folder's repository came from.
+    interface _Origin
+      # The URL of the `origin` remote of the repository that holds
+      # `directory`, or an empty string when there is none.
+      def origin_url: (String directory) -> String
+    end
+
+    # Asks the `git` program for a folder's `origin` remote. The program runs
+    # with an argument list, never through a shell, so a folder's name can't
+    # change the command.
+    class Git
+      # Makes a reader that runs `program`, found on the PATH when it has no
+      # folder part.
+      def initialize: (?program: String) -> void
+
+      # The URL of the `origin` remote, such as `https://example.com/setdef/runbook.git`,
+      # with no newline. Returns an empty string for a folder that isn't in a
+      # repository, a repository with no `origin`, a missing folder, or a
+      # missing `git` program. Never raises, and prints nothing.
+      def origin_url: (String directory) -> String
+    end
+  end
+end

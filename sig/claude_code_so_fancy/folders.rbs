@@ -34,5 +34,10 @@ module ClaudeCodeSoFancy
     # The path of the configuration file, `config.yml` in the configuration
     # folder. The file may not exist.
     def config_file: () -> Pathname
+
+    # The path of the file where the sessions on this computer record which
+    # one holds which color, `sessions.json` in the state folder. The file may
+    # not exist.
+    def registry_file: () -> Pathname
   end
 end

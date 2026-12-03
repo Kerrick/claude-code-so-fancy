@@ -1,0 +1,21 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # The work for one kind of event, for the session whose Claude Code runs
+    # at one process. A subclass answers #call.
+    class Handler
+      # Makes a handler for `input`, an event from the Claude Code process
+      # `claude`, in `context`.
+      def initialize: (Context context, Input input, Integer claude) -> void
+
+      # Does the work for the event. Returns the JSON for Claude Code to read
+      # from the hook's standard output, or `nil` when the hook has nothing
+      # to say.
+      def call: () -> String?
+
+      private
+
+      # The pane where the session runs.
+      def pane: () -> String
+    end
+  end
+end

@@ -1,0 +1,10 @@
+module ClaudeCodeSoFancy
+  # What the gem does when Claude Code runs it as a hook, on a session's
+  # events: naming the session when it starts and when you send a message,
+  # saying aloud which session needs you, and cleaning up when it ends.
+  #
+  # Everything that touches the computer sits behind an object that the caller
+  # passes in (see Context), so the logic runs with stand-ins in tests.
+  module Hooks
+  end
+end

@@ -1,0 +1,24 @@
+module ClaudeCodeSoFancy
+  module Hooks
+    # Gives each event to the handler for it: `SessionStart` and
+    # `UserPromptSubmit` to Titles, `Notification` to SpokenAlert, and
+    # `SessionEnd` to SessionEnd. Any other event gets nothing.
+    class Dispatcher
+      # The handler for each event.
+      HANDLERS: Hash[String, singleton(Handler)]
+
+      # Whether `input` is an event that a handler works on.
+      def self.handles?: (Input input) -> bool
+
+      # Makes a dispatcher that works in `context`.
+      def initialize: (Context context) -> void
+
+      # Finds the Claude Code process at or above `context.parent`, and gives
+      # the event to its handler. Returns the JSON that Claude Code should
+      # read from the hook's standard output, or `nil` for an event with no
+      # handler, a hook that no Claude Code process runs, or a handler with
+      # nothing to say.
+      def call: (Input input) -> String?
+    end
+  end
+end
