@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 require "date"
+require_relative "plain_text"
 
 module ClaudeCodeSoFancy
   class StatusLine
     EIGHTHS = [" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"].freeze
     UNITS = { "h" => 3_600, "m" => 60 }.freeze
-    CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/
     INVISIBLE = /\e\[[\d;]*m|\e\]8;;[^\a]*\a/
 
     def initialize(session, color, width, now, flagged: false)
@@ -36,19 +36,15 @@ module ClaudeCodeSoFancy
     # that a terminal would read as a control sequence.
     private def place
       path = @session.directory.b.gsub(%r{[^\w/.~-]}n) { |byte| format("%%%02X", byte.ord) }
-      "\e]8;;file://#{path}\a#{plain(@session.place)}\e]8;;\a"
+      "\e]8;;file://#{path}\a#{PlainText.of(@session.place)}\e]8;;\a"
     end
-
-    # Text from outside the program may carry control characters, which a
-    # terminal would read as commands.
-    private def plain(text) = text.gsub(CONTROL_CHARACTERS, "")
 
     # A configuration problem shows as a mark only. Its text could be long, or
     # carry control characters, and `check` prints it.
     private def flag = (" ⚠" if @flagged)
 
     private def model
-      initial = plain(@session.model_initial.to_s)
+      initial = PlainText.of(@session.model_initial.to_s)
       " #{initial}" unless initial.empty?
     end
 

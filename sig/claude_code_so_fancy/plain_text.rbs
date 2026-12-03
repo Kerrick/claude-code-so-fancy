@@ -1,0 +1,17 @@
+module ClaudeCodeSoFancy
+  # Text from outside the program, made safe to send to a terminal.
+  #
+  # A terminal reads control characters as commands, so a folder named with
+  # an escape sequence could change a title, move the cursor, or start a
+  # terminal feature. Pass every name and path from outside through this
+  # module before it reaches a terminal.
+  module PlainText
+    # What a terminal reads as a command: the C0 and C1 control characters
+    # and DEL.
+    CONTROL_CHARACTERS: Regexp
+
+    # Returns `text` without its control characters. A newline and a tab are
+    # control characters, so they go too.
+    def self.of: (String text) -> String
+  end
+end

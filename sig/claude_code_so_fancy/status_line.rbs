@@ -21,10 +21,6 @@ module ClaudeCodeSoFancy
     # The units of a countdown, in seconds each, largest first.
     UNITS: Hash[String, Integer]
 
-    # What a terminal reads as a command: the C0 and C1 control characters
-    # and DEL.
-    CONTROL_CHARACTERS: Regexp
-
     # The escape sequences that take up no room on the screen.
     INVISIBLE: Regexp
 

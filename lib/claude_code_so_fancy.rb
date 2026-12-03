@@ -2,6 +2,7 @@
 
 require_relative "claude_code_so_fancy/version"
 require_relative "claude_code_so_fancy/error"
+require_relative "claude_code_so_fancy/plain_text"
 require_relative "claude_code_so_fancy/palette"
 require_relative "claude_code_so_fancy/session"
 require_relative "claude_code_so_fancy/process_table"
