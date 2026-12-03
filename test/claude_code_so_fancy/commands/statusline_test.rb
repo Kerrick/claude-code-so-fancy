@@ -17,7 +17,6 @@ module ClaudeCodeSoFancy
 "session_id" => "abc",
 "context_window" => { "used_percentage" => 7 },
 }.freeze
-      PLACE_COLOR = Palette.preferred("app")
 
       Programs = Struct.new(:unused) do
         def available?(_program) = true
@@ -59,9 +58,11 @@ module ClaudeCodeSoFancy
         Statusline.new(world).call([])
       end
 
-      def line(color: PLACE_COLOR, width: 76, session: SESSION, flagged: false)
+      def line(color: place_color, width: 76, session: SESSION, flagged: false)
         "#{StatusLine.new(Session.new(session), color, width, NOW, flagged:)}\n"
       end
+
+      def place_color = Palette.preferred("app")
 
       def registry = JSON.parse(@folders.state.join("sessions.json").read)
 
@@ -74,7 +75,7 @@ module ClaudeCodeSoFancy
       def test_claims_the_pane_that_claude_code_runs_in
         run_command
 
-        assert_equal({ "ttys001" => { "color" => PLACE_COLOR, "place" => "app", "seen" => NOW.to_i } }, registry)
+        assert_equal({ "ttys001" => { "color" => place_color, "place" => "app", "seen" => NOW.to_i } }, registry)
       end
 
       def test_makes_the_state_folder

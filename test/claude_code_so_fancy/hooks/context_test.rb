@@ -10,7 +10,6 @@ module ClaudeCodeSoFancy
     # Context.build puts a hook's surroundings together from a World, in temporary folders.
     class ContextTest < Minitest::Test
       NOW = Time.new(2026, 12, 2, 12)
-      EDGES = Edges.new(origin: :origin, spawner: :spawner, terminal: :terminal)
 
       def setup
         @dir = Pathname(Dir.mktmpdir)
@@ -25,7 +24,7 @@ module ClaudeCodeSoFancy
         world = World.new(stdin: StringIO.new, stdout: StringIO.new, stderr: StringIO.new, env:, clock: -> { NOW },
           ppid: 77, program: "/bin/hook", folders: @folders, snapshot: -> { table },
           appearance: -> { Appearance.new(dark: false) }, terminal: Terminal.new(@dir))
-        Context.build(world, EDGES)
+        Context.build(world, Edges.new(origin: :origin, spawner: :spawner, terminal: :terminal))
       end
 
       def test_creates_the_state_folder_when_it_is_missing

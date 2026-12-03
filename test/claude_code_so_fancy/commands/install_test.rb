@@ -58,9 +58,14 @@ module ClaudeCodeSoFancy
         Fake.new(@stdout, @stderr, EXE, env, folders)
       end
 
+      # OptionParser's own --help prints and exits the process, which Minitest
+      # lets through and which ends the run of whoever is testing. A command
+      # that exits instead of returning its status fails here.
       def run_command(*arguments, file: FakeFile.new)
         @file = file
         Install.new(world, file:).call(arguments)
+      rescue SystemExit => exit
+        flunk "install exited the process with status #{exit.status}; it returns its status"
       end
 
       def installed

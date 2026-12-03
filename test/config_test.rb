@@ -11,15 +11,17 @@ class ConfigTest < Minitest::Test
     def available?(program) = names.include?(program)
   end
 
-  FOLDERS = ClaudeCodeSoFancy::Folders.new(
-    home: Pathname("/home/me"), config: Pathname("/cfg"), state: Pathname("/st")
-  )
-  FILE = FOLDERS.config_file.to_s
   WITH_SAY = Programs.new(["say"])
   WITHOUT_SAY = Programs.new([])
 
+  def folders
+    @folders ||= ClaudeCodeSoFancy::Folders.new(home: Pathname("/home/me"), config: Pathname("/cfg"), state: Pathname("/st"))
+  end
+
+  def file = folders.config_file.to_s
+
   def parse(text, programs: WITH_SAY)
-    ClaudeCodeSoFancy::Config.parse(text, folders: FOLDERS, programs:)
+    ClaudeCodeSoFancy::Config.parse(text, folders:, programs:)
   end
 
   def problems(text, programs: WITH_SAY)
@@ -53,7 +55,7 @@ class ConfigTest < Minitest::Test
   end
 
   def test_exposes_the_folders
-    assert_equal FOLDERS, parse("").folders
+    assert_equal folders, parse("").folders
   end
 
   def test_switches_turn_features_off
@@ -69,7 +71,7 @@ class ConfigTest < Minitest::Test
     refute config.features.voice
     assert_equal [["features.voice", "needs the say program on your PATH"]],
       config.problems.map { |problem| [problem.key, problem.message] }
-    assert_equal FILE, config.problems.first.file
+    assert_equal file, config.problems.first.file
   end
 
   def test_voice_switched_off_needs_nothing
@@ -98,7 +100,7 @@ class ConfigTest < Minitest::Test
     refute config.features.tint
     assert_equal [["features.tint", "needs tint.light_theme and tint.dark_theme to be set"]],
       problems("features:\n  tint: true\n")
-    assert_equal FILE, config.problems.first.file
+    assert_equal file, config.problems.first.file
   end
 
   def test_tint_stays_off_with_only_one_theme
@@ -175,7 +177,7 @@ class ConfigTest < Minitest::Test
     assert_equal({ status_line: true, titles: true, voice: true, tint: false, usage_file: false }, features(config))
     assert_equal 1, config.problems.size
     assert_nil config.problems.first.key
-    assert_equal FILE, config.problems.first.file
+    assert_equal file, config.problems.first.file
   end
 
   def test_an_alias_is_a_problem
@@ -309,11 +311,11 @@ class ConfigTest < Minitest::Test
   def test_problems_read_as_one_line_naming_the_file_and_the_key
     problem = parse("features:\n  titles: 1\n").problems.first
 
-    assert_equal "#{FILE}: features.titles: must be true or false", problem.to_s
+    assert_equal "#{file}: features.titles: must be true or false", problem.to_s
   end
 
   def test_a_problem_with_no_key_reads_without_one
-    assert_equal "#{FILE}: must be a mapping", parse("- a\n").problems.first.to_s
+    assert_equal "#{file}: must be a mapping", parse("- a\n").problems.first.to_s
   end
 
   def test_each_problem_is_reported_once_per_load
