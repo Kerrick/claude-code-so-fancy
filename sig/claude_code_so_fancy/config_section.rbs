@@ -1,0 +1,34 @@
+module ClaudeCodeSoFancy
+  # One mapping from the configuration file, such as `tint`, with typed reads
+  # of its values. A read of a value that is missing gives the default with no
+  # problem. A read of a value of the wrong type gives the default and reports
+  # a problem, keyed by the section's path and the value's key.
+  class ConfigSection
+    # `entries` are the section's known entries, `path` is the section's key
+    # in problems (nil for the top level), and `reader` collects the problems.
+    def initialize: (Hash[String, Object?] entries, String? path, ConfigReader reader) -> void
+
+    # The raw value for `key`, or nil.
+    def []: (String key) -> Object?
+
+    # The keys the section has.
+    def keys: () -> Array[String]
+
+    # `true` or `false` for `key`, or `default` when it is missing or neither.
+    def boolean: (String key, bool default) -> bool
+
+    # The text for `key`, or nil when it is missing, empty, or not text.
+    def string: (String key) -> String?
+
+    # The path for `key`, with `~/` expanded, or nil when `string` would be nil.
+    def file_path: (String key) -> Pathname?
+
+    # A number from 0 to 1 for `key`, as a Float, or `default` when it is
+    # missing, outside that range, or not a number.
+    def fraction: (String key, Float default) -> Float
+
+    private
+
+    def invalid: [T] (String key, String message, T fallback) -> T
+  end
+end

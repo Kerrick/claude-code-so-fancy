@@ -1,0 +1,51 @@
+module ClaudeCodeSoFancy
+  # Turns the parsed contents of the configuration file into typed settings,
+  # and collects a problem for each value it can't use. It is the reading half
+  # of Config, and nothing else uses it.
+  class ConfigReader
+    DEFAULT_SWITCHES: Hash[Symbol, bool]
+    DEFAULT_STRENGTH: Float
+    DAY_PROBLEM: String
+    LEAP_YEAR: Integer
+
+    # What went wrong so far, in the order it was found.
+    attr_reader problems: Array[ConfigProblem]
+
+    # Reads a file at `file`, which names it in each problem, and expands `~/`
+    # in paths to `home`.
+    def initialize: (file: String, home: Pathname) -> void
+
+    # Parses `text` and returns its top-level entries. Anything that isn't a
+    # mapping, or won't parse, gives no entries and a problem.
+    def document: (String text) -> ConfigSection
+
+    # The five feature switches, each true or false, with defaults for the
+    # ones missing or wrong.
+    def switches: (Object? value) -> Hash[Symbol, bool]
+
+    # The voice settings from the `voice` entry.
+    def voice: (Object? value) -> VoiceSettings
+
+    # The tint settings from the `tint` entry.
+    def tint: (Object? value) -> TintSettings
+
+    # The usage file's path from the `usage_file` entry, or nil.
+    def usage_file: (Object? value) -> Pathname?
+
+    # `text` as a path, with a leading `~/` replaced by the home folder.
+    def expand: (String text) -> Pathname
+
+    # Adds a problem about `key` to #problems.
+    def report: (String? key, String message) -> void
+
+    private
+
+    def parse: (String text) -> Object?
+    def section: (Object? value, String? path, ?Array[String]? known) -> ConfigSection
+    def known_entries: (Hash[Object?, Object?] hash, String? path, Array[String]? known) -> Hash[String, Object?]
+    def colors: (Object? value) -> Hash[String, String]
+    def days: (Object? value) -> Array[DayVoice]
+    def day: (Object? entry, String path) -> DayVoice?
+    def real_day?: (Integer month, Integer day) -> bool
+  end
+end

@@ -1,0 +1,31 @@
+module ClaudeCodeSoFancy
+  # A voice that takes over every color's voice on one day of the year.
+  class DayVoice < Data
+    # The month, from 1 to 12.
+    attr_reader month: Integer
+
+    # The day of the month. February 29 is allowed.
+    attr_reader day: Integer
+
+    # The name of the voice, which the `say` program has to know.
+    attr_reader voice: String
+
+    def self.new: (month: Integer, day: Integer, voice: String) -> DayVoice
+                | (Integer month, Integer day, String voice) -> DayVoice
+  end
+
+  # The voices that spoken alerts use. With no settings, alerts use the
+  # system's voice.
+  class VoiceSettings < Data
+    # The voice for each color, by color name. Empty by default. The names are
+    # not checked against the palette.
+    attr_reader colors: Hash[String, String]
+
+    # The voices for days of the year, in the order the file lists them. Empty
+    # by default.
+    attr_reader days: Array[DayVoice]
+
+    def self.new: (colors: Hash[String, String], days: Array[DayVoice]) -> VoiceSettings
+                | (Hash[String, String] colors, Array[DayVoice] days) -> VoiceSettings
+  end
+end

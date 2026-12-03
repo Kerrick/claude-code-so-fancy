@@ -1,0 +1,20 @@
+module ClaudeCodeSoFancy
+  # What each feature needs before it can run, and what is missing.
+  # The voice feature needs the `say` program, the tint needs both theme
+  # files, and the usage file needs its path. The status line and the titles
+  # need nothing.
+  class FeatureNeeds
+    SAY_NEEDED: String
+    THEMES_NEEDED: String
+    USAGE_FILE_NEEDED: String
+
+    # `programs` says which programs are installed. `tint` and `usage_file`
+    # are the settings the tint and the usage file need.
+    def initialize: (programs: _ProgramLookup, tint: TintSettings, usage_file: Pathname?) -> void
+
+    # What `feature` needs and lacks, as a phrase that follows the feature's
+    # key, such as `needs usage_file.path to be set`. Nil when nothing is
+    # missing.
+    def missing: (Symbol feature) -> String?
+  end
+end

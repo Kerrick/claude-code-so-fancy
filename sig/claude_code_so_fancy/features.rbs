@@ -1,0 +1,28 @@
+module ClaudeCodeSoFancy
+  # Which features run. A feature runs only when its switch in the
+  # configuration file is on and everything it needs is there.
+  class Features < Data
+    # Whether the status line runs. On unless the file switches it off.
+    attr_reader status_line: bool
+
+    # Whether session titles run. On unless the file switches it off.
+    attr_reader titles: bool
+
+    # Whether spoken alerts run. On unless the file switches it off, or the
+    # `say` program isn't on the PATH.
+    attr_reader voice: bool
+
+    # Whether the terminal tint runs. Off unless the file switches it on and
+    # sets both theme files.
+    attr_reader tint: bool
+
+    # Whether the usage file is written. Off unless the file switches it on
+    # and sets its path.
+    attr_reader usage_file: bool
+
+    def self.new: (status_line: bool, titles: bool, voice: bool, tint: bool, usage_file: bool) -> Features
+                | (bool status_line, bool titles, bool voice, bool tint, bool usage_file) -> Features
+
+    def to_h: () -> Hash[Symbol, bool]
+  end
+end

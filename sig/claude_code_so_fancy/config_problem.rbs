@@ -1,0 +1,24 @@
+module ClaudeCodeSoFancy
+  # One thing in the configuration file that a program couldn't use, or a
+  # feature that stays off because something it needs is missing.
+  class ConfigProblem < Data
+    # The path of the configuration file, as text.
+    attr_reader file: String
+
+    # The setting the problem is about, written as the names in the file joined
+    # by dots, such as `tint.strength` or `voice.days[0]`. It is nil when the
+    # problem is about the whole file.
+    attr_reader key: String?
+
+    # What is wrong, as a phrase that follows the key, such as `must be true or
+    # false`.
+    attr_reader message: String
+
+    def self.new: (file: String, key: String?, message: String) -> ConfigProblem
+                | (String file, String? key, String message) -> ConfigProblem
+
+    # One line for a person: the file, the key, and the message, separated by
+    # colons. A problem with no key leaves the key out.
+    def to_s: () -> String
+  end
+end

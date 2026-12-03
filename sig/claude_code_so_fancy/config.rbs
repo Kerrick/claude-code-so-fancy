@@ -1,0 +1,76 @@
+module ClaudeCodeSoFancy
+  # One person's preferences, read from a configuration file, and the
+  # folders they came from.
+  #
+  # The file is `config.yml` in the configuration folder (see Folders). It is
+  # YAML, and reading it never runs code from it: aliases, tags, symbols, and
+  # dates are all problems. Every key is optional.
+  #
+  #     features:
+  #       status_line: true   # on by default
+  #       titles: true        # on by default
+  #       voice: true         # on by default; needs the say program
+  #       tint: false         # off by default; needs both themes
+  #       usage_file: false   # off by default; needs a path
+  #     voice:
+  #       colors:
+  #         green: Some Voice
+  #       days:
+  #         - {month: 4, day: 1, voice: Other Voice}
+  #     tint:
+  #       strength: 0.03
+  #       light_theme: ~/themes/light.json
+  #       dark_theme: ~/themes/dark.json
+  #     usage_file:
+  #       path: ~/usage.json
+  #
+  # A path may start with `~/`, which means the home folder. Reading never
+  # raises. A missing file means every default. For a file that can't be read
+  # or parsed, an unknown key, or a value of the wrong type, the configuration
+  # uses the default for what it couldn't use, keeps the rest, and adds a
+  # ConfigProblem to #problems. A command shows the problems once.
+  class Config < Data
+    # Where the configuration, and the state that sessions share, live.
+    attr_reader folders: Folders
+
+    # Which features run.
+    attr_reader features: Features
+
+    # The voices for spoken alerts. Set whether or not the voice feature runs.
+    attr_reader voice: VoiceSettings
+
+    # The tint settings. Set whether or not the tint feature runs.
+    attr_reader tint: TintSettings
+
+    # The path of the usage file to write, with `~/` expanded, or nil when the
+    # file sets none. Set whether or not the usage file feature runs.
+    attr_reader usage_file: Pathname?
+
+    # What went wrong while reading, in the order it was found. Empty when the
+    # file is missing or fully usable.
+    attr_reader problems: Array[ConfigProblem]
+
+    def self.new: (folders: Folders, features: Features, voice: VoiceSettings, tint: TintSettings, usage_file: Pathname?, problems: Array[ConfigProblem]) -> Config
+                | (Folders folders, Features features, VoiceSettings voice, TintSettings tint, Pathname? usage_file, Array[ConfigProblem] problems) -> Config
+
+    # Reads the configuration file in `folders`, which touches the disk once,
+    # and checks `programs` for what the features need. A missing file means
+    # the defaults, with no problem. A file that can't be read, such as a
+    # folder in its place or one without permission, means the defaults and one
+    # problem. Never raises.
+    def self.load: (Folders folders, programs: _ProgramLookup) -> Config
+
+    # Reads `text` as the contents of the configuration file, and checks
+    # `programs` for what the features need. Touches neither the disk nor the
+    # environment. Empty text, or text with only comments, means the defaults.
+    # Never raises.
+    #
+    # A feature whose switch is on but whose needs are missing stays off and
+    # gets a problem, keyed `features.<name>`, that says what is missing. The
+    # voice feature needs the `say` program, the tint needs both themes, and the
+    # usage file needs a path.
+    def self.parse: (String text, folders: Folders, programs: _ProgramLookup) -> Config
+
+    def self.features: (Hash[Symbol, bool] switches, FeatureNeeds needs, ConfigReader reader) -> Features
+  end
+end

@@ -1,0 +1,22 @@
+module ClaudeCodeSoFancy
+  # The settings for tinting a terminal with a session's color.
+  class TintSettings < Data
+    # How much of the session's color to mix into the theme's background, from
+    # 0 (none) to 1 (all of it). 0.03 by default.
+    attr_reader strength: Float
+
+    # The path of the theme file for a light appearance, with `~/` expanded.
+    # Nil until the file sets it.
+    attr_reader light_theme: Pathname?
+
+    # The path of the theme file for a dark appearance, with `~/` expanded.
+    # Nil until the file sets it.
+    attr_reader dark_theme: Pathname?
+
+    def self.new: (strength: Float, light_theme: Pathname?, dark_theme: Pathname?) -> TintSettings
+                | (Float strength, Pathname? light_theme, Pathname? dark_theme) -> TintSettings
+
+    # Whether both theme files are set.
+    def themes?: () -> bool
+  end
+end
