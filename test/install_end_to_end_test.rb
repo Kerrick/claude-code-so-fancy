@@ -13,7 +13,7 @@ class InstallEndToEndTest < Minitest::Test
   LIB = File.expand_path("../lib", __dir__)
 
   def install(folder, *)
-    Open3.capture3({ "CLAUDE_CONFIG_DIR" => folder }, RbConfig.ruby, "-I", LIB, EXE, "install", *)
+    Open3.capture3(TestHome.child_environment("CLAUDE_CONFIG_DIR" => folder), RbConfig.ruby, "-I", LIB, EXE, "install", *)
   end
 
   def test_installs_beside_what_is_there_and_then_changes_nothing

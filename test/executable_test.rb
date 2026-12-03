@@ -34,7 +34,7 @@ class ExecutableTest < Minitest::Test
 "XDG_DATA_HOME" => File.join(@home, "data"),
 "COLUMNS" => columns,
 }
-    Open3.capture3(env, RbConfig.ruby, "-I", File.join(ROOT, "lib"), File.join(ROOT, "exe", "claude_code_so_fancy"),
+    Open3.capture3(TestHome.child_environment(env), RbConfig.ruby, "-I", File.join(ROOT, "lib"), File.join(ROOT, "exe", "claude_code_so_fancy"),
       *, stdin_data: input)
   end
 
