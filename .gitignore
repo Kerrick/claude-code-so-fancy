@@ -4,3 +4,4 @@ vendor/bundle/
 .bundle/
 *.gem
 *.rbc
+reports/

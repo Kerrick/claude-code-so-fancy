@@ -20,4 +20,4 @@ Dir.glob("tasks/**/*.rake").each { |r| import r }
 # NOTE: Ruby-only default. The shared `lint`/`test` tasks include Rust gates
 # (`lint:rust`, `test:rust`), which no-op without a Cargo.toml; the default
 # below runs the Rust-free subset explicitly instead.
-task default: %w[test:ruby rubocop rubycritic steep reuse:lint]
+task default: %w[test:ruby mutation rubocop rubycritic steep reuse:lint]

@@ -1,0 +1,15 @@
+# Options for Stryker (for Ruby): https://github.com/setdef/stryker_for_ruby
+# Bundler loads the version file while it sets up the bundle, before any
+# mutant can be in it, so it is left out.
+mutate:
+  - lib/**/*.rb
+  - "!lib/claude_code_so_fancy/version.rb"
+testRunner: minitest
+# Every line of Ruby must stand up to mutation testing (AGENTS.md), so any
+# surviving mutant fails the build. Mark a true equivalent mutant with a
+# "# Stryker disable next-line <Mutator>: <reason>" comment instead.
+thresholds:
+  break: 100
+# Reuses stored results for mutants whose code and tests haven't changed,
+# from reports/stryker-incremental.json.
+incremental: true

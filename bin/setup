@@ -1,12 +1,38 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
 IFS=$'\n\t'
 set -vx
+
+# Stryker (for Ruby) is published only as GitHub releases, so it is installed
+# from the latest one, checked against the release's SHA256SUMS, unless that
+# release is already installed.
+install_stryker() {
+  local base=https://github.com/setdef/stryker_for_ruby/releases/latest/download
+  local dir
+  dir=$(mktemp -d)
+  (
+    cd "$dir"
+    curl -fsSLO "$base/SHA256SUMS"
+    local gem_file
+    gem_file=$(awk '{ print $2 }' SHA256SUMS)
+    local version=${gem_file#stryker_for_ruby-}
+    version=${version%.gem}
+    if mise x -- gem list stryker_for_ruby --exact --installed --version "$version" >/dev/null; then
+      exit 0
+    fi
+    curl -fsSLO "$base/$gem_file"
+    if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS; else shasum -a 256 -c SHA256SUMS; fi
+    mise x -- gem install "./$gem_file"
+  )
+  rm -rf "$dir"
+}
 
 if command -v mise >/dev/null 2>&1; then
   mise install
   mise x -- pip install reuse
   mise x -- bundle install
+  install_stryker
   mise x -- reuse download --all
   pre-commit install
   bundle exec rake rdoc
