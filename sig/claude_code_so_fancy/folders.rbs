@@ -1,0 +1,38 @@
+module ClaudeCodeSoFancy
+  # The three folders that claude-code-so-fancy reads and writes: the person's
+  # home folder, the folder of the configuration file, and the folder for
+  # state that every session on the computer shares.
+  #
+  # Nothing here reads the environment or the disk. Build one with
+  # Folders.discover at the edge of a program, or pass in your own folders in
+  # a test.
+  class Folders < Data
+    # The folder that the configuration file's `~/` paths start from.
+    attr_reader home: Pathname
+
+    # The folder that holds the configuration file.
+    attr_reader config: Pathname
+
+    # The folder for state that sessions share, such as a registry of which
+    # session holds which color.
+    attr_reader state: Pathname
+
+    def self.new: (home: Pathname, config: Pathname, state: Pathname) -> Folders
+                | (Pathname home, Pathname config, Pathname state) -> Folders
+
+    # The chosen directory strategy's folders, for an application named
+    # `claude-code-so-fancy`. The strategy follows the XDG layout everywhere
+    # but Windows, so the configuration folder is `~/.config/claude-code-so-fancy`
+    # unless `XDG_CONFIG_HOME` says otherwise. Reads the environment and the
+    # platform, and touches no files.
+    def self.discover: () -> Folders
+
+    # The folders of `strategy`. Where the strategy has no state folder, as on
+    # Windows, the state folder is its data folder.
+    def self.from_strategy: (Etcetera::_AppStrategy strategy) -> Folders
+
+    # The path of the configuration file, `config.yml` in the configuration
+    # folder. The file may not exist.
+    def config_file: () -> Pathname
+  end
+end

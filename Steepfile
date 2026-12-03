@@ -15,4 +15,6 @@ target :lib do
   library "securerandom"
   library "erb"
   library "zlib"
+  library "yaml"
+  library "etcetera"
 end

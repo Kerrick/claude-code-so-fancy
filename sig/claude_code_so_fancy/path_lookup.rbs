@@ -1,0 +1,27 @@
+module ClaudeCodeSoFancy
+  # Anything that can say whether a program is installed.
+  interface _ProgramLookup
+    # Whether a program called `program` is available to run.
+    def available?: (String program) -> bool
+  end
+
+  # Looks up programs in a list of folders, as a shell does with `PATH`.
+  # A program counts as available when a regular file of that name in one of
+  # the folders can run.
+  class PathLookup < Data
+    # The folders to search, in order.
+    attr_reader directories: Array[Pathname]
+
+    def self.new: (directories: Array[Pathname]) -> PathLookup
+                | (Array[Pathname] directories) -> PathLookup
+
+    # Searches the folders listed in `env["PATH"]`. A missing `PATH` lists no
+    # folders. An empty entry is skipped, because a shell would read it as the
+    # current folder, and a program found there would depend on where you stand.
+    def self.from_env: (Hash[String, String] env) -> PathLookup
+
+    # Whether `program` is a regular file that can run, in one of the folders.
+    # `program` is a file name, with no folder part.
+    def available?: (String program) -> bool
+  end
+end
