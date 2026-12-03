@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+
+module ClaudeCodeSoFancy
+  class Session
+    CACHE_LIFETIMES = { "5m" => 300, "1h" => 3_600 }.freeze
+    RESET_WINDOWS = { five_hour: "five_hour", week: "seven_day" }.freeze
+
+    Cache = Data.define(:lifetime, :expires)
+
+    def initialize(data)
+      @data = data
+    end
+
+    def place
+      owner = text("workspace", "repo", "owner")
+      name = text("workspace", "repo", "name")
+      return "#{owner}/#{name}" if owner && name
+
+      File.basename(directory)
+    end
+
+    def directory
+      path = text("workspace", "current_dir") || text("cwd")
+      (path.nil? || path.empty?) ? "/" : path
+    end
+
+    def model_initial = text("model", "display_name")&.[](0)&.upcase
+
+    def resets
+      RESET_WINDOWS.filter_map { |key, window|
+        at = time("rate_limits", window, "resets_at")
+        [key, at] if at
+      }.to_h
+    end
+
+    def cache
+      return unless value("prompt_cache", "caching_observed")
+
+      lifetime = CACHE_LIFETIMES[text("prompt_cache", "ttl")] or return
+      Cache.new(lifetime:, expires: time("prompt_cache", "expires_at"))
+    end
+
+    def five_hour = number("rate_limits", "five_hour", "used_percentage")
+
+    def week = number("rate_limits", "seven_day", "used_percentage")
+
+    def context = number("context_window", "used_percentage")
+
+    private def value(*path)
+      path.reduce(@data) { |node, key| node.is_a?(Hash) ? node[key] : nil }
+    end
+
+    private def text(*path)
+      found = value(*path)
+      found if found.is_a?(String)
+    end
+
+    private def number(*path)
+      found = value(*path)
+      found if found.is_a?(Numeric)
+    end
+
+    private def time(*path)
+      seconds = number(*path)
+      Time.at(seconds) if seconds
+    end
+  end
+end

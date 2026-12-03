@@ -1,0 +1,77 @@
+module ClaudeCodeSoFancy
+  # A read-only view of the JSON that Claude Code passes a status line.
+  # Claude Code leaves out what it doesn't know, and a session may have been
+  # given values of the wrong type, so every reader returns nil, an empty
+  # collection, or a default for a value that is missing or of the wrong type.
+  class Session
+    # The JSON that Claude Code passes, parsed.
+    type json = nil | bool | Integer | Float | String | Array[json] | Hash[String, json]
+
+    # How long the prompt cache lasts, in seconds, for each lifetime that
+    # Claude Code reports.
+    CACHE_LIFETIMES: Hash[String, Integer]
+
+    # The key under each allowance's name in the "rate_limits" JSON.
+    RESET_WINDOWS: Hash[Symbol, String]
+
+    # A prompt cache that Claude Code has seen the session use: how long it
+    # lasts in seconds, and when it goes cold, or nil when Claude Code doesn't
+    # say.
+    class Cache < Data
+      attr_reader lifetime: Integer
+      attr_reader expires: Time?
+
+      def self.new: (Integer lifetime, Time? expires) -> instance
+                  | (lifetime: Integer, expires: Time?) -> instance
+    end
+
+    # Returns a view of `data`, the parsed JSON object that Claude Code
+    # passes to the status line.
+    def initialize: (Hash[String, json] data) -> void
+
+    # Returns where the session works: the repository's owner and name, such
+    # as "setdef/runbook", when Claude Code gives both, and otherwise the
+    # last segment of #directory ("/" for the root directory).
+    def place: () -> String
+
+    # Returns the folder the session works in: the workspace's current
+    # directory, else the process's working directory, else "/" when neither
+    # is a non-empty string.
+    def directory: () -> String
+
+    # Returns the first letter of the model's display name in capitals, or
+    # nil when the name is missing or empty.
+    def model_initial: () -> String?
+
+    # Returns when each allowance starts over, keyed by :five_hour and :week.
+    # An allowance that Claude Code doesn't report has no key, such as the
+    # 5-hour allowance on an account without one.
+    def resets: () -> Hash[Symbol, Time]
+
+    # Returns the session's prompt cache once Claude Code has seen it used,
+    # and nil before that or when its lifetime is not one of CACHE_LIFETIMES.
+    def cache: () -> Cache?
+
+    # Returns the share of the 5-hour allowance used, as a number from 0 to
+    # 100, or nil when Claude Code doesn't report one.
+    def five_hour: () -> Numeric?
+
+    # Returns the share of the weekly allowance used, as a number from 0 to
+    # 100, or nil when Claude Code doesn't report it.
+    def week: () -> Numeric?
+
+    # Returns the share of the context window used, as a number from 0 to
+    # 100, or nil when Claude Code doesn't report it.
+    def context: () -> Numeric?
+
+    private
+
+    def value: (*String path) -> json
+
+    def text: (*String path) -> String?
+
+    def number: (*String path) -> Numeric?
+
+    def time: (*String path) -> Time?
+  end
+end

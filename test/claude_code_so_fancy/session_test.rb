@@ -1,0 +1,158 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+
+module ClaudeCodeSoFancy
+  # Session reads what Claude Code passes a status line, whatever its shape.
+  class SessionTest < Minitest::Test
+    def test_places_a_session_by_its_repository_owner_and_name
+      session = Session.new("workspace" => { "repo" => { "owner" => "setdef", "name" => "runbook" } })
+
+      assert_equal "setdef/runbook", session.place
+    end
+
+    def test_places_a_session_in_a_repository_without_a_name_by_its_directory
+      session = Session.new("workspace" => { "current_dir" => "/work/app", "repo" => { "owner" => "setdef" } })
+
+      assert_equal "app", session.place
+    end
+
+    def test_places_a_session_in_a_repository_without_an_owner_by_its_directory
+      session = Session.new("workspace" => { "current_dir" => "/work/app", "repo" => { "name" => "runbook" } })
+
+      assert_equal "app", session.place
+    end
+
+    def test_places_a_session_with_no_repository_by_its_directory_name
+      session = Session.new("workspace" => { "current_dir" => "/work/app" })
+
+      assert_equal "app", session.place
+    end
+
+    def test_places_a_session_whose_repository_is_not_a_hash_by_its_directory
+      session = Session.new("workspace" => { "current_dir" => "/work/app", "repo" => "setdef/runbook" })
+
+      assert_equal "app", session.place
+    end
+
+    def test_ignores_an_owner_or_name_that_is_not_text
+      session = Session.new("workspace" => { "current_dir" => "/work/app", "repo" => { "owner" => 1, "name" => 2 } })
+
+      assert_equal "app", session.place
+    end
+
+    def test_places_a_session_by_its_root_directory
+      assert_equal "/", Session.new({}).place
+    end
+
+    def test_works_in_the_workspace_directory
+      session = Session.new("workspace" => { "current_dir" => "/work/app" }, "cwd" => "/elsewhere")
+
+      assert_equal "/work/app", session.directory
+    end
+
+    def test_works_in_the_cwd_when_the_workspace_has_no_directory
+      assert_equal "/elsewhere", Session.new("cwd" => "/elsewhere").directory
+    end
+
+    def test_works_in_the_cwd_when_the_workspace_is_not_a_hash
+      assert_equal "/elsewhere", Session.new("workspace" => "x", "cwd" => "/elsewhere").directory
+    end
+
+    def test_works_in_the_root_directory_when_none_is_given
+      assert_equal "/", Session.new({}).directory
+    end
+
+    def test_works_in_the_root_directory_when_the_directory_is_empty
+      assert_equal "/", Session.new("cwd" => "").directory
+    end
+
+    def test_works_in_the_root_directory_when_the_directory_is_not_text
+      assert_equal "/", Session.new("cwd" => 5).directory
+    end
+
+    def test_takes_the_model_initial_in_capitals
+      assert_equal "O", Session.new("model" => { "display_name" => "opus 5" }).model_initial
+    end
+
+    def test_has_no_model_initial_without_a_name
+      assert_nil Session.new({}).model_initial
+      assert_nil Session.new("model" => { "display_name" => "" }).model_initial
+      assert_nil Session.new("model" => { "display_name" => 7 }).model_initial
+    end
+
+    def test_lists_when_the_allowances_start_over
+      session = Session.new("rate_limits" => {
+"five_hour" => { "resets_at" => 1_000 },
+"seven_day" => { "resets_at" => 2_000 },
+})
+
+      assert_equal({ five_hour: Time.at(1_000), week: Time.at(2_000) }, session.resets)
+    end
+
+    def test_lists_only_the_resets_it_knows
+      session = Session.new("rate_limits" => {
+"seven_day" => { "resets_at" => 2_000 },
+"five_hour" => { "resets_at" => "soon" },
+})
+
+      assert_equal({ week: Time.at(2_000) }, session.resets)
+    end
+
+    def test_lists_no_resets_without_limits
+      assert_empty Session.new({}).resets
+    end
+
+    def test_reads_the_used_percentages
+      session = Session.new("rate_limits" => {
+"five_hour" => { "used_percentage" => 12.5 },
+"seven_day" => { "used_percentage" => 40 },
+},
+        "context_window" => { "used_percentage" => 7 })
+
+      assert_equal [12.5, 40, 7], [session.five_hour, session.week, session.context]
+    end
+
+    def test_reads_no_percentage_that_is_missing_or_not_a_number
+      session = Session.new("rate_limits" => { "five_hour" => { "used_percentage" => "12" } },
+        "context_window" => [])
+
+      assert_equal [nil, nil, nil], [session.five_hour, session.week, session.context]
+    end
+
+    def test_reads_a_five_minute_cache
+      session = Session.new("prompt_cache" => { "caching_observed" => true, "ttl" => "5m", "expires_at" => 500 })
+
+      assert_equal Session::Cache.new(lifetime: 300, expires: Time.at(500)), session.cache
+    end
+
+    def test_reads_a_one_hour_cache
+      session = Session.new("prompt_cache" => { "caching_observed" => true, "ttl" => "1h", "expires_at" => 500 })
+
+      assert_equal 3_600, session.cache.lifetime
+    end
+
+    def test_reads_a_cache_with_no_expiry
+      session = Session.new("prompt_cache" => { "caching_observed" => true, "ttl" => "5m" })
+
+      assert_equal Session::Cache.new(lifetime: 300, expires: nil), session.cache
+    end
+
+    def test_reads_a_cache_whose_expiry_is_not_a_number_as_having_none
+      session = Session.new("prompt_cache" => { "caching_observed" => true, "ttl" => "5m", "expires_at" => "x" })
+
+      assert_nil session.cache.expires
+    end
+
+    def test_reads_no_cache_that_was_not_observed
+      assert_nil Session.new("prompt_cache" => { "caching_observed" => false, "ttl" => "5m" }).cache
+      assert_nil Session.new("prompt_cache" => { "ttl" => "5m" }).cache
+      assert_nil Session.new({}).cache
+    end
+
+    def test_reads_no_cache_with_an_unknown_lifetime
+      assert_nil Session.new("prompt_cache" => { "caching_observed" => true, "ttl" => "2d" }).cache
+      assert_nil Session.new("prompt_cache" => { "caching_observed" => true }).cache
+    end
+  end
+end
