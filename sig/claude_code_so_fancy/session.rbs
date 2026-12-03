@@ -54,23 +54,25 @@ module ClaudeCodeSoFancy
 
     # Returns the share of the 5-hour allowance used, as a number from 0 to
     # 100, or nil when Claude Code doesn't report one.
-    def five_hour: () -> Numeric?
+    def five_hour: () -> (Integer | Float)?
 
     # Returns the share of the weekly allowance used, as a number from 0 to
     # 100, or nil when Claude Code doesn't report it.
-    def week: () -> Numeric?
+    def week: () -> (Integer | Float)?
 
     # Returns the share of the context window used, as a number from 0 to
     # 100, or nil when Claude Code doesn't report it.
-    def context: () -> Numeric?
+    def context: () -> (Integer | Float)?
 
     private
+
+    @data: Hash[String, json]
 
     def value: (*String path) -> json
 
     def text: (*String path) -> String?
 
-    def number: (*String path) -> Numeric?
+    def number: (*String path) -> (Integer | Float)?
 
     def time: (*String path) -> Time?
   end

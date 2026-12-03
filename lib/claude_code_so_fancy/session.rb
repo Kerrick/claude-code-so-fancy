@@ -47,7 +47,10 @@ module ClaudeCodeSoFancy
     def context = number("context_window", "used_percentage")
 
     private def value(*path)
-      path.reduce(@data) { |node, key| node.is_a?(Hash) ? node[key] : nil }
+      # @type var node: json
+      node = @data
+      path.each { |key| node = node.is_a?(Hash) ? node[key] : nil }
+      node
     end
 
     private def text(*path)

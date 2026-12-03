@@ -1,0 +1,86 @@
+module ClaudeCodeSoFancy
+  # The one line Claude Code shows for a session, drawn in reverse video in
+  # the session's color. From left to right it shows the time, the session's
+  # place (a link that opens its folder), then, at the right end, the 5-hour
+  # allowance used (only when Claude Code reports one), the weekly allowance
+  # used, the context used, the time until the prompt cache goes cold, and the
+  # first letter of the model's name.
+  #
+  # Each percentage is followed by a one-character gauge that rises in
+  # eighths, drawn in the other shade of the line's hue, and by the time
+  # until its allowance resets. A figure that Claude Code doesn't report
+  # shows as `?%` with no gauge.
+  #
+  # The line takes everything it shows from its arguments, so the same
+  # arguments always give the same line.
+  class StatusLine
+    # The gauge's nine cells, from empty to full.
+    EIGHTHS: Array[String]
+
+    # The units of a countdown, in seconds each, largest first.
+    UNITS: Hash[String, Integer]
+
+    # What a terminal reads as a command: the C0 and C1 control characters
+    # and DEL.
+    CONTROL_CHARACTERS: Regexp
+
+    # The escape sequences that take up no room on the screen.
+    INVISIBLE: Regexp
+
+    # Returns a line for `session`, drawn in the palette color `color` (an
+    # SGR code from Palette::COLORS) and `width` columns wide, as of `now`.
+    # Raises KeyError from #to_s for a `color` outside Palette::COLORS.
+    def initialize: (Session session, Integer color, Integer width, Time now) -> void
+
+    # Returns the line as text for the terminal, with no newline. The
+    # percentages sit at the right end, which the line pads to reach when
+    # `width` leaves room, and otherwise follow the place after two spaces.
+    # Control characters are removed from the place and the model initial,
+    # and the folder's path is percent-encoded in the place's link, so no text
+    # that comes from Claude Code can send the terminal a command.
+    #
+    # A countdown to a reset counts calendar days (in the zone of `now`)
+    # while the reset is more than a day away, so a Friday reset reads `3d`
+    # all of Tuesday. Closer than that, it counts whole hours, minutes, and
+    # seconds, each giving way to the next smaller unit once only one of it
+    # is left: `2h`, `119m`, `60s`. A reset that has passed reads `0s`.
+    #
+    # The cache timer reads like a countdown, and its gauge fills as the cache
+    # nears expiry, so a full gauge means to reply soon. A cache with no known
+    # expiry reads `0s` with a full gauge.
+    def to_s: () -> String
+
+    private
+
+    @session: Session
+    @color: Integer
+    @width: Integer
+    @now: Time
+
+    def text: () -> String
+
+    def visible_length: (String text) -> Integer
+
+    def clock: () -> String
+
+    def place: () -> String
+
+    def plain: (String text) -> String
+
+    def model: () -> String?
+
+    def percentages: () -> String
+
+    def percent: ((Integer | Float)? value, Symbol window) -> String
+
+    def cache: () -> String?
+
+    def countdown: (Symbol window) -> String?
+
+    def seconds_until: (Time time) -> Integer
+
+    def duration: (Integer seconds) -> String
+
+    def gauge: (Integer | Float value) -> String
+  end
+end
