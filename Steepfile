@@ -5,6 +5,7 @@ target :lib do
   check "lib"
 
   library "json"
+  library "shellwords"
   library "pathname"
   library "fileutils"
   library "minitest"

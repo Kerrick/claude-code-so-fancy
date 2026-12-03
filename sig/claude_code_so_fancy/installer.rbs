@@ -1,0 +1,81 @@
+module ClaudeCodeSoFancy
+  # Works out what Claude Code's user settings need so that Claude Code runs
+  # this gem's status line and hooks: the `statusLine` setting, and a hook for
+  # each of SessionStart, UserPromptSubmit, SessionEnd, and Notification.
+  #
+  # The settings go in and come out as parsed JSON. Nothing here reads the
+  # environment or the disk, and the settings you pass in are never changed.
+  #
+  # An entry counts as this gem's when its command is a path that ends in
+  # `claude_code_so_fancy`, then a space and `statusline` (or `hook`). Those
+  # entries are brought up to date in place, so a second call finds nothing to
+  # change, and moving between a checkout and an installed gem updates them.
+  # Every other setting, hook, and matcher group stays as it was, in its order.
+  class Installer
+    # What a call found. `settings` are the settings after the install, or the
+    # given ones when there are problems. `changes` has one line per entry
+    # added, updated, or replaced, such as `statusLine: added` or
+    # `hooks.Notification: updated`. `problems` has one sentence for each
+    # thing that stops the install.
+    class Result < Data
+      attr_reader settings: Hash[String, Session::json]
+      attr_reader changes: Array[String]
+      attr_reader problems: Array[String]
+
+      def self.new: (settings: Hash[String, Session::json], changes: Array[String], problems: Array[String]) -> Result
+                  | (Hash[String, Session::json] settings, Array[String] changes, Array[String] problems) -> Result
+    end
+
+    # A hook to install: its event, the matcher for its group (nil for none),
+    # and its timeout in seconds.
+    class HookSpec < Data
+      attr_reader event: String
+      attr_reader matcher: String?
+      attr_reader timeout: Integer
+
+      def self.new: (event: String, matcher: String?, timeout: Integer) -> HookSpec
+                  | (String event, String? matcher, Integer timeout) -> HookSpec
+    end
+
+    # The Notification matcher: the notification types that mean a person
+    # is needed.
+    NOTIFICATIONS: String
+
+    # The hooks to install. SessionEnd gets 2 seconds: Claude Code gives
+    # SessionEnd hooks 1.5 seconds unless a hook's timeout asks for more
+    # (up to 60), and a person waits on them as the session closes.
+    HOOKS: Array[HookSpec]
+
+    # Makes an installer whose entries run the program at `executable`, an
+    # absolute path. With `replace_status_line`, a `statusLine` that isn't
+    # this gem's is replaced, where otherwise it is a problem.
+    def initialize: (executable: String, replace_status_line: bool) -> void
+
+    # Returns the Result of installing into `settings`, the parsed JSON object
+    # of the settings file, or nil when there is no file.
+    #
+    # A `statusLine` that isn't this gem's, `hooks` that isn't an object, or
+    # an event under `hooks` that isn't a list is a problem. With any problem,
+    # nothing else changes either.
+    #
+    # An entry of this gem's that has extra settings, such as `padding`
+    # or `statusMessage`, keeps them. Its `type`, `command`, `timeout`, and
+    # `refreshInterval` are set to the values that this gem installs.
+    def call: (Hash[String, Session::json]? settings) -> Result
+
+    private
+
+    def status_line_problems: (Hash[String, Session::json] settings) -> Array[String]
+    def named: (Session::json status_line) -> String?
+    def hooks_problems: (Hash[String, Session::json] settings) -> Array[String]
+    def status_line: (Session::json current) -> [Hash[String, Session::json], String?]
+    def hooks: (Hash[String, Session::json] current) -> [Hash[String, Session::json], Array[String?]]
+    def hook_groups: (Array[Session::json] groups, HookSpec spec) -> [Array[Session::json], String?]
+    def new_group: (HookSpec spec) -> Hash[String, Session::json]
+    def update_group: (Session::json group, HookSpec spec) -> Session::json
+    def update_hook: (Session::json hook, HookSpec spec) -> Session::json
+    def wanted_hook: (HookSpec spec) -> Hash[String, Session::json]
+    def ours_in?: (Session::json group) -> bool
+    def ours: (Session::json entry, String subcommand) -> Hash[String, Session::json]?
+  end
+end
