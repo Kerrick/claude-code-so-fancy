@@ -25,6 +25,18 @@ module ClaudeCodeSoFancy
                   | (lifetime: Integer, expires: Time?) -> instance
     end
 
+    # Returns a view of a session known only by its `directory`, as a hook
+    # sees it, and the URL of its `origin` remote (empty when it has none).
+    # The remote gives the place the way Claude Code reads it for the status
+    # line: the last path segment is the name, and everything before it is the
+    # owner, so `git@gitlab.com:group/sub/app.git` is `group/sub/app`. The URL
+    # may be in `git@host:path`, `https://host/path`, or `ssh://host:port/path`
+    # form, with or without `.git`. A remote with no owner, or none at all,
+    # leaves the place to be the last segment of `directory`.
+    def self.in_directory: (String directory, String origin) -> Session
+
+    def self.remote_path: (String origin) -> String?
+
     # Returns a view of `data`, the parsed JSON that Claude Code passes to the
     # status line. Anything but an object, such as an array or a number, has
     # no values, so each reader answers as it does for an empty object.

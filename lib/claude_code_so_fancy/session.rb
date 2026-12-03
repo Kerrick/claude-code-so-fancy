@@ -1,11 +1,27 @@
 # frozen_string_literal: true
 
+require "uri"
+
 module ClaudeCodeSoFancy
   class Session
     CACHE_LIFETIMES = { "5m" => 300, "1h" => 3_600 }.freeze
     RESET_WINDOWS = { five_hour: "five_hour", week: "seven_day" }.freeze
 
     Cache = Data.define(:lifetime, :expires)
+
+    def self.in_directory(directory, origin)
+      *owner, name = remote_path(origin).to_s.delete_suffix(".git").split("/").reject(&:empty?)
+      repo = { "owner" => owner.join("/"), "name" => name } unless owner.empty?
+      new({ "workspace" => { "current_dir" => directory, "repo" => repo } })
+    end
+
+    def self.remote_path(origin)
+      origin.include?("://") ? URI(origin).path : origin.split(":", 2).last
+    rescue URI::InvalidURIError
+      nil
+    end
+
+    private_class_method :remote_path
 
     def initialize(data)
       @data = data

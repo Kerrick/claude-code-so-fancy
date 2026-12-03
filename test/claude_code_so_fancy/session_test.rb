@@ -171,5 +171,53 @@ module ClaudeCodeSoFancy
       assert_nil Session.new("prompt_cache" => { "caching_observed" => true, "ttl" => "2d" }).cache
       assert_nil Session.new("prompt_cache" => { "caching_observed" => true }).cache
     end
+
+    def test_places_a_directory_by_the_owner_and_name_in_an_ssh_remote
+      assert_equal "setdef/runbook", Session.in_directory("/work/app", "git@github.com:setdef/runbook.git").place
+    end
+
+    def test_places_a_directory_by_the_owner_and_name_in_an_https_remote
+      assert_equal "setdef/runbook", Session.in_directory("/work/app", "https://github.com/setdef/runbook.git").place
+    end
+
+    def test_places_a_directory_by_a_remote_that_has_credentials_and_no_suffix
+      remote = "https://user:token@github.com/setdef/runbook"
+
+      assert_equal "setdef/runbook", Session.in_directory("/work/app", remote).place
+    end
+
+    def test_places_a_directory_by_an_ssh_url_remote_with_a_port
+      remote = "ssh://git@example.com:2222/setdef/runbook.git"
+
+      assert_equal "setdef/runbook", Session.in_directory("/work/app", remote).place
+    end
+
+    def test_places_a_directory_by_the_whole_group_in_a_nested_remote
+      remote = "git@gitlab.com:group/sub/team/runbook.git"
+
+      assert_equal "group/sub/team/runbook", Session.in_directory("/work/app", remote).place
+    end
+
+    def test_places_a_directory_by_the_whole_group_in_a_nested_https_remote
+      remote = "https://gitlab.com/group/sub/runbook.git"
+
+      assert_equal "group/sub/runbook", Session.in_directory("/work/app", remote).place
+    end
+
+    def test_places_a_directory_with_no_remote_by_its_last_segment
+      assert_equal "app", Session.in_directory("/work/app", "").place
+    end
+
+    def test_places_a_directory_whose_remote_has_no_owner_by_its_last_segment
+      assert_equal "app", Session.in_directory("/work/app", "runbook.git").place
+    end
+
+    def test_places_a_directory_whose_remote_is_not_a_valid_url_by_its_last_segment
+      assert_equal "app", Session.in_directory("/work/app", "ssh://bad host/setdef/runbook.git").place
+    end
+
+    def test_keeps_the_directory_it_was_given
+      assert_equal "/work/app", Session.in_directory("/work/app", "").directory
+    end
   end
 end
