@@ -1,0 +1,18 @@
+module ClaudeCodeSoFancy
+  # What a command touches outside the program: the streams it prints to.
+  # A command takes a World, so a test can pass in fakes and run it without
+  # a terminal. World.live is the one built from the running process.
+  class World < Data
+    # Where a command prints its output.
+    attr_reader stdout: IO | StringIO
+
+    # Where a command prints errors and usage.
+    attr_reader stderr: IO | StringIO
+
+    def self.new: (stdout: IO | StringIO, stderr: IO | StringIO) -> World
+                | (IO | StringIO stdout, IO | StringIO stderr) -> World
+
+    # Returns a World of the process's own standard output and standard error.
+    def self.live: () -> World
+  end
+end
