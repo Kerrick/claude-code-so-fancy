@@ -1,9 +1,17 @@
 module ClaudeCodeSoFancy
+  # Anything that can write text to a terminal.
+  interface _Terminal
+    # Writes `text` to the terminal `tty`, as `ps` prints it, such as
+    # `ttys001` or `pts/0`.
+    def write: (String tty, String text) -> void
+  end
+
   # The terminals on the machine, which a program writes to by their device
   # files. A terminal program reads what is written to its device, so a write
   # can change the terminal's colors and title.
   class Terminal
-    # The pattern of a terminal's name, such as `ttys001` or `pts/0`.
+    # The pattern of a terminal's name, as `ps` prints it: letters and digits,
+    # or those and a folder of digits, such as `ttys001` or `pts/0`.
     NAME: Regexp
 
     # The folder of the device files, `/dev` by default.
@@ -12,11 +20,12 @@ module ClaudeCodeSoFancy
     # Makes a Terminal whose device files are in `devices`.
     def initialize: (?Pathname devices) -> void
 
-    # Writes `text` to the device of the terminal `tty`, in the form that
-    # `ps` lists it, such as `ttys001`. Raises ArgumentError for a name that is
-    # empty, absolute, or leaves the device folder, such as `../etc/passwd`,
-    # and Errno::ENOENT or Errno::EACCES for a device that is missing or that
-    # you can't write. Never creates a file.
+    # Writes `text` to the end of the device of the terminal `tty`, in the
+    # form that `ps` lists it, such as `ttys001`. Raises ArgumentError for a
+    # name that doesn't match NAME, such as an empty one, an absolute one, or
+    # one that leaves the device folder, like `../etc/passwd`, and
+    # Errno::ENOENT or Errno::EACCES for a device that is missing or that you
+    # can't write. Never creates a file.
     def write: (String tty, String text) -> void
   end
 end

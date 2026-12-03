@@ -32,6 +32,36 @@ module ClaudeCodeSoFancy
       assert_equal "hi", @dir.join("pts", "10").read
     end
 
+    def test_writes_to_a_device_numbered_past_nine
+      @dir.join("pts").mkpath
+      @dir.join("pts", "12").write("")
+
+      Terminal.new(@dir).write("pts/12", "x")
+
+      assert_equal "x", @dir.join("pts", "12").read
+    end
+
+    def test_adds_to_what_the_device_already_holds
+      @dir.join("ttys001").write("a")
+
+      Terminal.new(@dir).write("ttys001", "b")
+
+      assert_equal "ab", @dir.join("ttys001").read
+    end
+
+    def test_refuses_a_name_with_a_line_break_before_or_after_a_real_one
+      @dir.join("ttys001").write("")
+
+      assert_raises(ArgumentError) { Terminal.new(@dir).write("ttys001\nx", "x") }
+      assert_raises(ArgumentError) { Terminal.new(@dir).write("x\nttys001", "x") }
+      assert_equal "", @dir.join("ttys001").read
+    end
+
+    def test_refuses_a_subfolder_that_is_not_numbered
+      assert_raises(ArgumentError) { Terminal.new(@dir).write("pts/a", "x") }
+      assert_raises(ArgumentError) { Terminal.new(@dir).write("a/b/1", "x") }
+    end
+
     def test_never_creates_a_device_that_does_not_exist
       assert_raises(Errno::ENOENT) { Terminal.new(@dir).write("ttys001", "x") }
       refute @dir.join("ttys001").exist?

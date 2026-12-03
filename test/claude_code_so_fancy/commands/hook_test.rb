@@ -84,7 +84,7 @@ module ClaudeCodeSoFancy
       def test_uses_the_real_edges_unless_given_others
         edges = Hook.new(Fake.new).edges
 
-        assert_equal [Hooks::Git, Hooks::Spawner, Hooks::Terminal],
+        assert_equal [Hooks::Git, Hooks::Spawner, Terminal],
           [edges.origin.class, edges.spawner.class, edges.terminal.class]
       end
     end

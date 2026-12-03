@@ -16,9 +16,6 @@ module ClaudeCodeSoFancy
       def self.new: (origin: _Origin, spawner: _Spawner, terminal: _Terminal) -> Edges
                   | (_Origin origin, _Spawner spawner, _Terminal terminal) -> Edges
 
-      # The folder of the computer's terminal devices.
-      DEVICES: Pathname
-
       # The real edges: Git, Spawner, and a Terminal for the devices in `/dev`.
       def self.live: () -> Edges
     end

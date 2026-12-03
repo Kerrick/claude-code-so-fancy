@@ -3,7 +3,6 @@
 require_relative "hooks/input"
 require_relative "hooks/git"
 require_relative "hooks/spawner"
-require_relative "hooks/terminal"
 require_relative "hooks/edges"
 require_relative "hooks/context"
 require_relative "hooks/dispatcher"
