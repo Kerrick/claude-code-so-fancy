@@ -62,9 +62,9 @@ module ClaudeCodeSoFancy
       private def claim(place, preferred, config, now)
         processes = @world.processes
         claude = processes.claude_above(@world.ppid) or return
-        state = config.folders.state
-        state.mkpath
-        registry = SessionRegistry.new(path: state.join("sessions.json").to_s, colors: Palette::COLORS,
+        folders = config.folders
+        folders.state.mkpath
+        registry = SessionRegistry.new(path: folders.registry_file.to_s, colors: Palette::COLORS,
           color_names: Palette::NAMES, processes:, now:)
         pane = processes.pane(claude)
         color = registry.claim(pane, place, preferred).color
