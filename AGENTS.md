@@ -1,106 +1,24 @@
-# AGENTS.md
+# **ONLY HUMANS MAY EDIT THIS FILE!**
 
-## Project Identity
+# AI Agent Instructions
 
-Project Name: claude_code_so_fancy
+You must read and be bound by @CONTRIBUTING.md, but this file outranks it.
 
-Description: A Claude Code status line, session titles, and spoken alerts that tell your sessions apart.
+## Running the tools
 
-## Stability & Compatibility
+- Run `bin/setup` once on a new machine. It installs the gems, and Stryker (for Ruby), which RubyGems.org doesn't carry.
+- Run Ruby and its tools through the bundle, as `bundle exec rake` and `bundle exec ruby`. `bundle exec rake mutation` starts Stryker outside the bundle, as Stryker needs.
 
-- Project Status: Pre-1.0. 
-- Breaking Changes: Backward compatibility is not a priority. Since there are no external users, you are encouraged to refactor APIs for better ergonomics and performance even if it breaks existing code.
-- Requirement: All breaking changes must be explicitly documented in the [CHANGELOG.md](CHANGELOG.md)'s Unreleased section to ensure transparency.
+## Weighing options
 
-## 1. Standards
+Judge each option for a decision against what it must serve: the requirements in the design documents, the drivers in the ADRs, and [the Tao](CONTRIBUTING.md#the-tao-of-claude-code-so-fancy). Report which options you weighed and why each lost, and check each reason against the requirement it cites. Popularity counts for less than quality, what an option can do, and performance, such as speed and memory. When an option is popular, ask what its popularity stands for and what choosing it trades away.
 
-### Strict Requirements
+## Agents that delegate
 
-- Files carry no SPDX headers. The code is MIT-licensed and the documentation CC-BY-4.0, the license that pairs with MIT; `REUSE.toml` declares both, by globs that cover new files, so `reuse lint` passes without edits.
-- Every line of Ruby must be covered by tests that would stand up to mutation testing.
-  - Tests must be meaningful and verify specific behavior or rendering output; simply verifying that code doesn't crash is insufficient and unacceptable.
-- Pre-commit: Use `bundle exec rake` to ensure commit-readiness. See Tools for detailed instructions.
-- Git Pager: Set `PAGER=cat` for `git` commands (e.g., `PAGER=cat git diff`).
+An AI agent that hands work to other agents passes these rules on to them, and answers for their work: for each judgment call they make, each change they make to a Markdown file in the repository, and each recommendation they propose. When any of these is wrong, the agent fixes the work or reverts it.
 
-### Tools
+## Quality
 
-- Always run `bundle exec ruby` to ensure libraries are loaded. Never run `ruby -Ilib:test ...` directly.
-- Always use `bundle exec rake` for running tests, linting, or checking compilation.
-  - Usage:
-    - Runs default task (test + lint + typecheck): `bundle exec rake`. Do this before considering a commit ready.
-- Setup: `bin/setup` must ensure all dependencies are installed.
-- Rake: Our rake tasks use `git ls-files`, so errors happen when you move or delete files. In this case, ask the user to stage changes for you.
-
-### Ruby Standards
-
-- Use `Data.define` for all value objects. Prefer `class Foo < Data.define()` over `Foo = Data.define() do`, because RDoc skips the methods in that block and the coverage check never counts them.
-- Use `class` for all entities.
-- Type every Ruby class/method in `.rbs`: no `untyped`. Declare `initialize` for ordinary classes. For `Data.define` subclasses, declare `class Foo < Data`, an `attr_reader` per member, and `self.new` (and `self.[]` if used) with positional and keyword overloads, because `Data.new` returns `bot`. If the subclass overrides `initialize`, also declare it, keyword-only.
-- Document every public Ruby class/method for humans with RDoc (not YARD) in `.rb` files; `.rbs` files carry types only, zero comments.
-- Every significant architectural and design decision must be documented for contributors in markdown files. Mermaid is allowed.
-
-## 2. Configuration & Tooling
-
-### Development Environment
-
-- Scripting Preference: Simple `sed` or shell one-liners are fine. When a one-off script grows to multiple lines of logic, prefer a temporary rake task or `ruby -e '...'` over a multi-line shell script in a string. Ruby's `File.read`/`File.write`, `Dir.glob`, and regex handle complex transformations more cleanly.
-
-### Documentation
-
-- Documentation should separate "User Guide" from "Contributor Guide".
-  - Files within `doc/contributors/` are for developers changing this software.
-  - Files within `doc/` outside of `contributors/` are for users of this software.
-- Style Guide: You must follow the [Documentation Style Guide](doc/contributors/documentation_style.md). This dictates the Alexandrian/Zinsser prose style and strict RDoc formatting required for all public API documentation.
-- Do not write .md files for something RDoc (Ruby) can generate. Use RDoc for documentation.
-
-
-## 3. Committing
-
-- Who commits: do not stage (don't `git add`) unless explicitly instructed. Do not commit unless explicitly instructed. Suggest a commit message when you finish, even if not instructed.
-- When: Before reporting the task as complete to the user, suggest the commit message.
-- What: Consider not what you remember, but EVERYTHING in the `git diff` and `git diff --cached`.
-- Format: Use [Conventional Commits](https://www.conventionalcommits.org/).
-- Body: Explanation if necessary (wrap at 72 chars).
-    - Explain why this is the implementation, as opposed to other possible implementations.
-    - Skip the body entirely if it's rote, a duplication of the diff, or otherwise unhelpful.
-    - DON'T list the files changed or the edits made in the body. Don't provide a bulleted list of changes. Use prose to explain the problem and the solution.
-    - DON'T use markdown syntax (no backticks, no bolding, no lists, no links). The commit message must be plain text.
-- Conventional Commit type conventions by directory:
-    - `lib/`, `exe/`, `sig/`: Use `feat`, `fix`, `refactor`, `perf` as appropriate.
-    - `bin/`, `tasks/`, `.builds/`, CI/CD: Use `chore` for tooling internal to developing this gem. Use `feat`/`fix` for changes that affect downstream users.
-    - `examples/`: Always `docs` (documentation by example).
-    - `test/`: Use `test` for new/changed tests, or match the type of the code being tested.
-    - `doc/`: Always `docs`.
-  
-## 4. Changelog
-
-- Follow [Semantic Versioning](https://semver.org/)
-- Follow the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) specification.
-- What belongs in CHANGELOG.md: Only changes that affect executable users or higher-level library developers who use or depend on `claude_code_so_fancy`:
-    - New public APIs or CLI flags
-    - Backwards-incompatible type signature changes, or behavioral additions to type signature changes
-    - Observable behavior changes (rendering, styling, layout)
-    - Deprecations and removals
-    - Breaking changes
-- What does not belong in CHANGELOG.md: Internal or non-behavioral changes that don't affect downstream users:
-    - Test additions or improvements
-    - Documentation updates, RDoc fixes, markdown clarifications
-    - Refactors of internal code
-    - New or modified example code
-    - Internal tooling, CI/CD, or build configuration changes
-    - Code style or linting changes
-    - Performance improvements that affect applications
-- Changelogs should be useful to downstream developers (both app and library developers), not simple restatements of diffs or commit messages.
-- The Unreleased section must be considered "since the last git tag". Therefore, if a change was done in one commit and undone in another (both since the last tag), the second commit should remove its changelog entry.
-- Location: New entries always go in `## [Unreleased]`. Never edit past version sections (e.g., `## [0.4.0]`)—those are frozen history.
-
-## 5. Definition of Done (DoD)
-
-Before considering a task complete and returning control to the user, you must ensure:
-
-0. Production Ready: RBS types are complete and accurate (no `untyped`), errors are handled with good DX, documentation follows guidelines, high code quality (scount rule; no excuses about pre-existing debt).
-1. Default Rake Task Passes: Run `bundle exec rake` (no args). Confirm it passes with ZERO errors and ZERO warnings.
-  - If you think the Rake is looking for deleted files, STOP EVERYTHING and tell the user.
-2. Documentation Updated: If public APIs or observable behavior changed, update relevant RDoc, RBS, `doc/` files, and/or `README.md`.
-3. Changelog Updated: If public APIs, observable behavior, or gemspec dependencies have changed, update [CHANGELOG.md](CHANGELOG.md)'s Unreleased section.
-4. Commit Message Suggested: Your final message to the user must include a suggested commit message block.
+- The tests, the mutation score of 100, RuboCop, RubyCritic, Steep with no `untyped`, `reuse lint`, and the rest of the deterministic quality suite stay at their maximum. A floor stays or rises, and lowers only with the maintainer's permission, which he rarely gives.
+- Numbers from such software are always clues about required quality, never targets to meet, scores to game, or goals to optimize for.
+- This repo is existing software, and you must improve its design when the quality tooling reports a problem. It has accumulated technical debt, and Martin Fowler's Design Stamina Hypothesis states that it must be refactored. Take small, green steps. Think about design and modeling and writing, not evals or scores or code or points. When a quality gate denies your work, pause your work and start by writing into a scratch file everything you can remember about OOA&D, OOP, object design, domain modeling, analysis, and clear writing. Remember: _Clean Code_ by Robert C. Martin; _Implementation Patterns_ by Kent Beck; _Code Complete 2_ by Steve McConnell; _Refactoring: Improving the Design of Existing Code_ by Martin Fowler; _The Mikado Method_ by Ellnestam & Borland; _Refactoring to Patterns_ by Joshua Kerievsky; _Elegant Objects_ by Yegor Bugayenko; _Elements of Clojure_ by Zachary Tellman; _Smalltalk with Style_ by Skublics, Klimas, & Thomas; _Adaptive Code, Second Edition_ by Gary McLean Hall; _Applying UML and Patterns, Third Edition_ by Craig Larman; _Design Patterns: Elements of Reusable Object-Oriented Software_ by Gamma, Helm, Johnson, & Vlissides; _Core J2EE Patterns, Second Edition_ by Alur, Crupi, & Malks; _The Design Patterns Smalltalk Companion_ by Alpert, Brown, & Woolf; _Domain-Driven Design: Tackling Complexity in the Heart of Software_ by Eric Evans; _The Ruby Way, Third Edition_ by Hal Fulton; _Effective Ruby_ by Peter Jones; _Eloquent Ruby_ by Russ Olsen; _The Ruby Programming Language_ by David Flanagan & Yukihiro Matsumoto; _Object-Oriented Analysis & Design with Applications, Third Edition_ by Booch et al.; _Object Design_ by Rebecca Wirfs-Brock & Alan McKean; _Practical Object-Oriented Design in Ruby, Second Edition_ by Sandi Metz; _Smalltalk, Objects, and Design_ by Chamond Liu; _Object-Oriented Programming: An Evolutionary Approach_ by Brad J. Cox; _Touch of Class_ by Bertrand Meyer; _Object-Oriented Methods_ by Ian Graham; _99 Bottles of OOP_ by Sandi Metz; _Pattern-Oriented Software Architecture_ by Buschmann et al.; _Clean Architecture_ by Robert C. Martin; _Hexagonal Architecture Explained_ by Cockburn & Garrido de Paz; _Analysis Patterns_ by Martin Fowler; _Object-Oriented Systems Analysis: Modeling the World in Data_ by Shlaer & Mellor; and _Object Lifecycles: Modeling the World in States_ by Shlaer & Mellor.
