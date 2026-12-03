@@ -15,10 +15,11 @@ module ClaudeCodeSoFancy
     # empty object. When the configuration
     # has problems, the line shows a mark after the model's initial, and
     # `claude_code_so_fancy check` prints them. When the status line feature
-    # is off, the command prints nothing and writes no usage file.
+    # is off, the command prints nothing, and takes no list of processes.
     #
     # When the usage file feature is on, the command also writes the figures
-    # to the configured path (see UsageFile).
+    # to the configured path (see UsageFile), whether or not the status line
+    # feature is on.
     #
     # When the tint feature is on, and the Claude Code process has a terminal,
     # the command also sets the terminal's background to the session's color
@@ -51,6 +52,8 @@ module ClaudeCodeSoFancy
       @world: World
 
       def parse: (String text) -> Session::json
+
+      def print_line: (Config config, Session session, Time now) -> void
 
       def width: () -> Integer
 

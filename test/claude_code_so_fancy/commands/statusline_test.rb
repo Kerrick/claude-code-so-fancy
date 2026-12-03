@@ -144,6 +144,15 @@ module ClaudeCodeSoFancy
         refute @folders.state.exist?
       end
 
+      def test_writes_the_usage_file_and_prints_nothing_when_only_the_status_line_is_off
+        path = @dir.join("usage.json")
+        status = run_command(config: "features:\n  status_line: false\n  usage_file: true\nusage_file:\n  path: #{path}\n",
+          processes: nil)
+
+        assert_equal [0, "", "", "abc"], [status, @stdout.string, @stderr.string, JSON.parse(path.read)["session"]]
+        refute @folders.state.exist?
+      end
+
       def test_flags_a_configuration_problem
         run_command(config: "features:\n  titles: 3\n")
 

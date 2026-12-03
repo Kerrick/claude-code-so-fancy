@@ -23,14 +23,16 @@ module ClaudeCodeSoFancy
 
       def call(_arguments)
         config = @world.config
-        return 0 unless config.features.status_line
-
         session = Session.new(parse(@world.stdin.read.to_s))
         now = @world.now
-        color = color(session, config, now)
-        @world.stdout.puts(StatusLine.new(session, color, width, now, flagged: !config.problems.empty?))
+        print_line(config, session, now) if config.features.status_line
         record_usage(config, session, now)
         0
+      end
+
+      private def print_line(config, session, now)
+        color = color(session, config, now)
+        @world.stdout.puts(StatusLine.new(session, color, width, now, flagged: !config.problems.empty?))
       end
 
       # Claude Code's JSON, or nothing when it isn't JSON, which a Session
