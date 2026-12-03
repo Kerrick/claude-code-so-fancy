@@ -9,9 +9,9 @@ module ClaudeCodeSoFancy
       # shape is left out.
       def self.entries_in: (String text) -> Hash[String, Entry]
 
-      # Holds +entries+, leaving out each pane that runs no Claude Code
-      # (according to +processes+) and was last seen GRACE seconds or more
-      # before +now+, a time in whole seconds.
+      # Holds +entries+, leaving out each pane that was last seen GRACE
+      # seconds or more before +now+, a time in whole seconds, and runs no
+      # Claude Code. It asks +processes+ only about such panes.
       def initialize: (
         Hash[String, Entry] entries,
         colors: Colors,

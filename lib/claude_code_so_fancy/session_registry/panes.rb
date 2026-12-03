@@ -20,7 +20,7 @@ module ClaudeCodeSoFancy
         @colors = colors
         @processes = processes
         @now = now
-        @entries = entries.select { |pane, entry| processes.claude_in?(pane) || now - entry.seen < GRACE }
+        @entries = entries.select { |pane, entry| now - entry.seen < GRACE || processes.claude_in?(pane) }
       end
 
       def claim(pane, place, preferred)

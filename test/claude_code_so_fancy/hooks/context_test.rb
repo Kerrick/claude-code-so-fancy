@@ -20,7 +20,7 @@ module ClaudeCodeSoFancy
         FileUtils.remove_entry(@dir)
       end
 
-      def build(env: { "PATH" => "" }, table: ProcessTable.new(""))
+      def build(env: { "PATH" => "" }, table: ProcessListing.table(""))
         world = World.new(stdin: StringIO.new, stdout: StringIO.new, stderr: StringIO.new, env:, clock: -> { NOW },
           ppid: 77, program: "/bin/hook", folders: @folders, snapshot: -> { table },
           appearance: -> { Appearance.new(dark: false) }, terminal: Terminal.new(@dir))
@@ -50,13 +50,13 @@ module ClaudeCodeSoFancy
       end
 
       def test_keeps_the_registry_in_the_state_folder
-        build(table: ProcessTable.new("400 1 ttys001 claude\n")).registry.claim("ttys001", "app", 32)
+        build(table: ProcessListing.table("400 1 ttys001 claude\n")).registry.claim("ttys001", "app", 32)
 
         assert_includes JSON.parse(@folders.registry_file.read), "ttys001"
       end
 
       def test_gives_the_registry_the_palettes_colors_and_names
-        built = build(table: ProcessTable.new("400 1 ttys001 claude\n401 1 ttys002 claude\n"))
+        built = build(table: ProcessListing.table("400 1 ttys001 claude\n401 1 ttys002 claude\n"))
         built.registry.claim("ttys001", "app", 32)
         built.registry.claim("ttys002", "app", 32)
 
@@ -64,13 +64,13 @@ module ClaudeCodeSoFancy
       end
 
       def test_gives_the_registry_the_time
-        built = build(table: ProcessTable.new("400 1 ttys001 claude\n"))
+        built = build(table: ProcessListing.table("400 1 ttys001 claude\n"))
 
         assert_equal NOW.to_i, built.registry.claim("ttys001", "app", 32).seen
       end
 
       def test_takes_the_parent_the_time_and_the_processes_from_the_world
-        table = ProcessTable.new("")
+        table = ProcessListing.table("")
         built = build(table:)
 
         assert_equal [77, NOW, table], [built.parent, built.now, built.processes]

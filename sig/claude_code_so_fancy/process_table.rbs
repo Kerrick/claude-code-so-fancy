@@ -1,5 +1,8 @@
 module ClaudeCodeSoFancy
-  # The machine's processes at one moment, enough to find Claude Code.
+  # The machine's processes, enough to find Claude Code. The table asks +ps+
+  # about a process or a pane the first time a caller asks about it, and
+  # remembers the answer, so a table shows each process as it was when the
+  # table first asked.
   #
   # A _pane_ is where a Claude Code session runs: the terminal of its process,
   # which outlives the process when you restart Claude Code there, or
@@ -16,19 +19,23 @@ module ClaudeCodeSoFancy
 
     LISTING_COMMAND: Array[String]
     NO_TERMINAL: Array[String]
+    PROCESS_PANE: Regexp
+    TERMINAL_PANE: Regexp
 
-    # Lists the machine's processes now, by running +command+ (the system's
-    # +ps+ by default), which must print one process per line as the pid, the
-    # parent pid, the terminal, and the command.
-    def self.snapshot: (?Array[String] command) -> ProcessTable
+    # A table that asks the system's +ps+, or +command+, which must take
+    # <code>-p PID</code> or <code>-t TERMINAL</code> after its own arguments
+    # and print the processes so chosen as
+    # <code>ps -o pid=,ppid=,tty=,comm=</code> does. Each answer costs one
+    # run of the command: on macOS, about 3 ms of CPU for a pid and 7 ms for a
+    # terminal.
+    def self.live: (?Array[String] command) -> ProcessTable
 
-    # Reads +listing+, the text of <code>ps -axo pid=,ppid=,tty=,comm=</code>.
-    # A terminal of <code>??</code> or <code>?</code> means the process has
+    # A table that asks +ps+ about processes. +ps+ takes an option and its
+    # value, <code>"-p", pid</code> or <code>"-t", terminal</code>, and returns
+    # the text that <code>ps -o pid=,ppid=,tty=,comm=</code> prints for them. A
+    # terminal of <code>??</code> or <code>?</code> means the process has
     # none. Lines that lack a pid, a parent, or a terminal are skipped.
-    def initialize: (String listing) -> void
-
-    # Whether the listing has a process with this pid.
-    def known?: (Integer pid) -> bool
+    def initialize: (^(String option, String value) -> String ps) -> void
 
     # The terminal of the process, or +nil+ when it has none or is unknown.
     def tty: (Integer pid) -> String?
@@ -37,16 +44,30 @@ module ClaudeCodeSoFancy
     def claude?: (Integer pid) -> bool
 
     # The pid of the Claude Code process that is +pid+ or one of its
-    # ancestors, nearest first, or +nil+ when there is none.
+    # ancestors, nearest first, or +nil+ when there is none. Asks about +pid+
+    # and each ancestor in turn.
     def claude_above: (Integer? pid) -> Integer?
 
     # The pane the process runs in.
     def pane: (Integer pid) -> String
 
-    # Whether a Claude Code process runs in the pane.
+    # Whether a Claude Code process runs in the pane. A pane that is neither
+    # <code>"pid N"</code> nor a terminal's name, which is letters, digits,
+    # underscores, and slashes, starting with no slash, runs none, and the
+    # table asks +ps+ nothing about it.
     def claude_in?: (String pane) -> bool
 
     private
+
+    @ps: ^(String option, String value) -> String
+    @rows: Hash[Integer, Row?]
+    @claude_panes: Hash[String, bool]
+
+    def candidates: (String pane) -> Array[Integer]
+
+    def row: (Integer pid) -> Row?
+
+    def list: (String option, String value) -> Hash[Integer, Row]
 
     def parse: (String line) -> [Integer, Row]?
   end

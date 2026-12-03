@@ -16,7 +16,7 @@ module ClaudeCodeSoFancy
   class World
     def self.live
       new(stdin: $stdin, stdout: $stdout, stderr: $stderr, env: ENV.to_h, clock: -> { Time.now }, ppid: Process.ppid,
-        program: File.expand_path($PROGRAM_NAME), folders: Folders.discover, snapshot: -> { ProcessTable.snapshot },
+        program: File.expand_path($PROGRAM_NAME), folders: Folders.discover, snapshot: -> { ProcessTable.live },
         appearance: -> { Appearance.current }, terminal: Terminal.new)
     end
 

@@ -21,7 +21,7 @@ module ClaudeCodeSoFancy
       end
 
       def test_does_nothing_when_no_claude_code_runs_above_the_hook
-        table = ProcessTable.new("500 1 ttys001 sh\n")
+        table = ProcessListing.table("500 1 ttys001 sh\n")
         context = build_context.with(processes: table)
 
         assert_nil Dispatcher.new(context).call(input("SessionStart", cwd: "/work/app"))
@@ -29,7 +29,7 @@ module ClaudeCodeSoFancy
       end
 
       def test_finds_claude_code_above_the_process_that_ran_the_hook
-        context = build_context.with(parent: 501, processes: ProcessTable.new("400 1 ttys001 claude\n500 400 ttys001 sh\n501 500 ttys001 ruby\n"))
+        context = build_context.with(parent: 501, processes: ProcessListing.table("400 1 ttys001 claude\n500 400 ttys001 sh\n501 500 ttys001 ruby\n"))
         Dispatcher.new(context).call(input("SessionStart", cwd: "/work/app"))
 
         assert_equal "app", context.registry.entry("ttys001").place

@@ -51,7 +51,7 @@ module ClaudeCodeSoFancy
       end
 
       def test_forgets_the_tint_of_a_pane_with_no_terminal_without_writing_anywhere
-        table = ProcessTable.new("400 1 ?? claude\n500 400 ?? sh\n")
+        table = ProcessListing.table("400 1 ?? claude\n500 400 ?? sh\n")
         context = Context.new(config:, registry: registry_for(table), processes: table, parent: PARENT,
           origin: @origin, spawner: @spawner, terminal: @terminal, now: NOON)
         context.registry.claim("pid 400", "setdef/runbook", 32)

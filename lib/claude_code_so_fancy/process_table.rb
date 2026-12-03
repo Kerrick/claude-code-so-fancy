@@ -1,29 +1,33 @@
 # frozen_string_literal: true
 
 module ClaudeCodeSoFancy
-  # The machine's processes at one moment, enough to find Claude Code itself.
+  # The machine's processes, looked up as a caller asks about them.
   class ProcessTable
     # One row of the listing. A nil +tty+ means the process has no terminal.
     Row = Data.define(:parent, :tty, :command)
 
-    LISTING_COMMAND = ["/bin/ps", "-axo", "pid=,ppid=,tty=,comm="].freeze
+    LISTING_COMMAND = ["/bin/ps", "-o", "pid=,ppid=,tty=,comm="].freeze
     NO_TERMINAL = ["??", "?"].freeze
-    private_constant :Row, :LISTING_COMMAND, :NO_TERMINAL
+    PROCESS_PANE = /\Apid (\d+)\z/
+    TERMINAL_PANE = %r{\A\w[\w/]*\z}
+    private_constant :Row, :LISTING_COMMAND, :NO_TERMINAL, :PROCESS_PANE, :TERMINAL_PANE
 
-    def self.snapshot(command = LISTING_COMMAND)
-      new(IO.popen(command, err: File::NULL, &:read).to_s)
+    # Each question asks ps about one pid or one terminal. On macOS, ps takes
+    # as long for two pids as for every process, about ten times as long as for
+    # one, and given several terminals it lists nothing when one has gone.
+    def self.live(command = LISTING_COMMAND)
+      new(-> (option, value) { IO.popen([*command, option, value], err: File::NULL, &:read).to_s })
     end
 
-    def initialize(listing)
-      @rows = listing.each_line.filter_map { |line| parse(line) }.to_h
-      @claude_panes = @rows.keys.select { |pid| claude?(pid) }.to_set { |pid| pane(pid) }
+    def initialize(ps)
+      @ps = ps
+      @rows = {}
+      @claude_panes = {}
     end
 
-    def known?(pid) = @rows.key?(pid)
+    def tty(pid) = row(pid)&.tty
 
-    def tty(pid) = @rows[pid]&.tty
-
-    def claude?(pid) = File.basename(@rows[pid]&.command.to_s) == "claude"
+    def claude?(pid) = File.basename(row(pid)&.command.to_s) == "claude"
 
     def claude_above(pid)
       seen = Set.new #: Set[Integer]
@@ -31,14 +35,38 @@ module ClaudeCodeSoFancy
         return if seen.include?(pid)
 
         seen << pid
-        pid = @rows[pid]&.parent
+        pid = row(pid)&.parent
       end
       pid
     end
 
     def pane(pid) = tty(pid) || "pid #{pid}"
 
-    def claude_in?(pane) = @claude_panes.include?(pane)
+    def claude_in?(pane)
+      @claude_panes.fetch(pane) do
+        @claude_panes[pane] = candidates(pane).any? { |pid| claude?(pid) && pane(pid) == pane }
+      end
+    end
+
+    private def candidates(pane)
+      if (pid = pane[PROCESS_PANE, 1])
+        [pid.to_i]
+      elsif pane.match?(TERMINAL_PANE)
+        list("-t", pane).keys
+      else
+        []
+      end
+    end
+
+    private def row(pid)
+      @rows.fetch(pid) { @rows[pid] = list("-p", pid.to_s)[pid] }
+    end
+
+    private def list(option, value)
+      listed = @ps.call(option, value).each_line.filter_map { |line| parse(line) }.to_h
+      @rows.merge!(listed)
+      listed
+    end
 
     private def parse(line)
       pid, parent, tty, command = line.strip.split(" ", 4)

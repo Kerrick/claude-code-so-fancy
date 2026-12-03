@@ -67,7 +67,7 @@ module ClaudeCodeSoFancy
       def processes(*ttys)
         rows = ttys.each_with_index.map { |tty, index| "#{400 + index} 1 #{tty} claude" }
         rows << "#{PARENT} 400 #{ttys.first} sh"
-        ProcessTable.new("#{rows.join("\n")}\n")
+        ProcessListing.table("#{rows.join("\n")}\n")
       end
 
       def registry_for(processes, now: NOON)

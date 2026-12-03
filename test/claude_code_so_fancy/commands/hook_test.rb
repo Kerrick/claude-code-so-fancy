@@ -28,7 +28,7 @@ module ClaudeCodeSoFancy
       end
 
       # Claude Code runs in ttys001, and the hook, pid 101, is its child.
-      def claude = ProcessTable.new("100 1 ttys001 claude\n101 100 ttys001 sh\n")
+      def claude = ProcessListing.table("100 1 ttys001 claude\n101 100 ttys001 sh\n")
 
       def run_hook(text, folders: @folders, processes: claude, config: "")
         programs = Hooks::HooksTestCase::Programs.new(%w[say])

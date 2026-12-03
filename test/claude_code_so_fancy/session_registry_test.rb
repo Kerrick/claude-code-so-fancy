@@ -24,7 +24,7 @@ class SessionRegistryTest < Minitest::Test
   # A table in which Claude Code runs in each of the given terminals.
   def running_in(*ttys)
     listing = ttys.each_with_index.map { |tty, index| "#{100 + index} 1 #{tty} claude" }
-    ClaudeCodeSoFancy::ProcessTable.new("#{listing.join("\n")}\n")
+    ProcessListing.table("#{listing.join("\n")}\n")
   end
 
   def registry(running: %w[ttys001 ttys002 ttys003 ttys004 ttys005], at: START, colors: COLORS, names: NAMES)
@@ -285,6 +285,17 @@ class SessionRegistryTest < Minitest::Test
     registry.claim("ttys001", "a/b", 32)
 
     assert_equal 32, registry(at: START + 100_000).entry("ttys001").color
+  end
+
+  def test_looks_for_a_session_only_in_panes_seen_before_the_grace_period
+    registry.claim("ttys001", "a/b", 32)
+    registry(at: START + 300).claim("ttys002", "c/d", 33)
+    ps = ProcessListing.new("100 1 ttys001 claude\n")
+    later = ClaudeCodeSoFancy::SessionRegistry.new(path: @path, colors: COLORS, color_names: NAMES,
+      processes: ClaudeCodeSoFancy::ProcessTable.new(ps), now: Time.at(START + 700))
+    later.entry("ttys002")
+
+    assert_equal [%w[-t ttys001]], ps.asked
   end
 
   def test_a_forgotten_color_is_free_again

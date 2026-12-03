@@ -21,7 +21,7 @@ module ClaudeCodeSoFancy
 
     def world(env: {})
       World.new(stdin: StringIO.new, stdout: StringIO.new, stderr: StringIO.new, env:, clock: -> { NOW }, ppid: 42,
-        program: "/gems/bin/claude_code_so_fancy", folders: @folders, snapshot: -> { ProcessTable.new("") },
+        program: "/gems/bin/claude_code_so_fancy", folders: @folders, snapshot: -> { ProcessListing.table("") },
         appearance: -> { Appearance.new(dark: false) }, terminal: Terminal.new(@dir))
     end
 
@@ -65,7 +65,7 @@ module ClaudeCodeSoFancy
     end
 
     def test_processes_takes_a_snapshot
-      table = ProcessTable.new("")
+      table = ProcessListing.table("")
       world = World.new(**world().to_h, snapshot: -> { table })
 
       assert_same table, world.processes

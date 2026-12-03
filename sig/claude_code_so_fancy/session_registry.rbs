@@ -19,7 +19,10 @@ module ClaudeCodeSoFancy
     # Makes a registry that keeps its entries in the file at +path+, which it
     # creates when missing. +colors+ lists the color codes to hand out, in
     # order. +color_names+ maps a color code to its name. +processes+ says
-    # which panes run Claude Code. +now+ is the current time.
+    # which panes run Claude Code. The registry asks it about a pane only
+    # when no session has been seen there for GRACE seconds, and, for #name,
+    # about the other panes that share the pane's place. +now+ is the current
+    # time.
     def initialize: (
       path: String,
       colors: Array[Integer],

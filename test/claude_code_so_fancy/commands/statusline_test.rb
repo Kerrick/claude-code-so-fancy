@@ -48,7 +48,7 @@ module ClaudeCodeSoFancy
       # that runs the status line, pid 101, is its child.
       def claude_in(*ttys)
         ttys.each_with_index.map { |tty, index| "#{100 + (index * 10)} 1 #{tty} claude" }
-          .push("101 100 ttys001 sh").join("\n").then { |listing| ProcessTable.new("#{listing}\n") }
+          .push("101 100 ttys001 sh").join("\n").then { |listing| ProcessListing.table("#{listing}\n") }
       end
 
       def run_command(input = JSON.generate(SESSION), config: "", env: { "COLUMNS" => "80" }, processes: claude_in("ttys001"))
@@ -100,7 +100,7 @@ module ClaudeCodeSoFancy
       end
 
       def test_uses_the_preferred_color_and_leaves_the_registry_alone_without_a_claude_process
-        run_command(processes: ProcessTable.new("101 1 ttys001 sh\n"))
+        run_command(processes: ProcessListing.table("101 1 ttys001 sh\n"))
 
         assert_equal line, @stdout.string
         refute @folders.state.exist?
@@ -172,7 +172,7 @@ module ClaudeCodeSoFancy
       def test_writes_the_usage_file_even_with_no_claude_process
         path = @dir.join("usage.json")
         run_command(config: "features:\n  usage_file: true\nusage_file:\n  path: #{path}\n",
-          processes: ProcessTable.new(""))
+          processes: ProcessListing.table(""))
 
         assert path.file?
       end
@@ -278,13 +278,13 @@ module ClaudeCodeSoFancy
       end
 
       def test_does_not_tint_without_a_claude_process
-        run_command(config: tint_config, processes: ProcessTable.new("101 1 ttys001 sh\n"))
+        run_command(config: tint_config, processes: ProcessListing.table("101 1 ttys001 sh\n"))
 
         assert_equal "", terminal_text
       end
 
       def test_does_not_tint_a_session_that_has_no_terminal
-        run_command(config: tint_config, processes: ProcessTable.new("100 1 ?? claude\n101 100 ?? sh\n"))
+        run_command(config: tint_config, processes: ProcessListing.table("100 1 ?? claude\n101 100 ?? sh\n"))
 
         assert_equal "", terminal_text
         assert_nil tint_of("pid 100")

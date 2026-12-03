@@ -30,9 +30,8 @@ module ClaudeCodeSoFancy
     # The folders of the configuration and the shared state.
     attr_reader folders: Folders
 
-    # Answers `call` with a ProcessTable of the machine's processes at that
-    # moment. Taking one costs a call to `ps`, so a command asks only when it
-    # needs one.
+    # Answers `call` with a ProcessTable of the machine's processes, which
+    # runs `ps` for each process or pane a command asks it about.
     attr_reader snapshot: ^() -> ProcessTable
 
     # Answers `call` with the system's Appearance at that moment. Reading it
@@ -53,7 +52,7 @@ module ClaudeCodeSoFancy
     # Returns the current time.
     def now: () -> Time
 
-    # Returns a fresh ProcessTable. Runs `ps` each time it is called.
+    # Returns a fresh ProcessTable, which has asked `ps` nothing yet.
     def processes: () -> ProcessTable
 
     # Returns the configuration, read from the file in the configuration
