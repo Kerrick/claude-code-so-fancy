@@ -1,9 +1,9 @@
 module ClaudeCodeSoFancy
   # What a command touches outside the program: its streams, environment,
-  # clock, parent process, folders, and the list of processes on the machine.
-  # A command takes a World, so a test can pass in fakes and run the command
-  # with no terminal, no clock, and no files. World.live is the one built from
-  # the running process.
+  # clock, parent process, program, folders, and the list of processes on the
+  # machine. A command takes a World, so a test can pass in fakes and run the
+  # command with no terminal, no clock, and no files. World.live is the one
+  # built from the running process.
   class World < Data
     # Where a command reads its input.
     attr_reader stdin: IO | StringIO
@@ -23,6 +23,10 @@ module ClaudeCodeSoFancy
     # The process id of the process that started this one.
     attr_reader ppid: Integer
 
+    # The absolute path of the program being run: the executable, or the
+    # binstub that a gem install makes for it.
+    attr_reader program: String
+
     # The folders of the configuration and the shared state.
     attr_reader folders: Folders
 
@@ -31,11 +35,12 @@ module ClaudeCodeSoFancy
     # needs one.
     attr_reader snapshot: ^() -> ProcessTable
 
-    def self.new: (stdin: IO | StringIO, stdout: IO | StringIO, stderr: IO | StringIO, env: Hash[String, String], clock: ^() -> Time, ppid: Integer, folders: Folders, snapshot: ^() -> ProcessTable) -> World
-                | (IO | StringIO stdin, IO | StringIO stdout, IO | StringIO stderr, Hash[String, String] env, ^() -> Time clock, Integer ppid, Folders folders, ^() -> ProcessTable snapshot) -> World
+    def self.new: (stdin: IO | StringIO, stdout: IO | StringIO, stderr: IO | StringIO, env: Hash[String, String], clock: ^() -> Time, ppid: Integer, program: String, folders: Folders, snapshot: ^() -> ProcessTable) -> World
+                | (IO | StringIO stdin, IO | StringIO stdout, IO | StringIO stderr, Hash[String, String] env, ^() -> Time clock, Integer ppid, String program, Folders folders, ^() -> ProcessTable snapshot) -> World
 
     # Returns a World of the running process: its standard streams, its
-    # environment, the clock, its parent, and the folders for this platform.
+    # environment, the clock, its parent, its program, and the folders for this
+    # platform.
     def self.live: () -> World
 
     # Returns the current time.

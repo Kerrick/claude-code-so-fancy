@@ -21,6 +21,7 @@ module ClaudeCodeSoFancy
 
     def world(env: {})
       World.new(stdin: StringIO.new, stdout: StringIO.new, stderr: StringIO.new, env:, clock: -> { NOW }, ppid: 42,
+        program: "/gems/bin/claude_code_so_fancy",
         folders: @folders, snapshot: -> { ProcessTable.new("") })
     end
 
@@ -32,6 +33,10 @@ module ClaudeCodeSoFancy
       assert_same $stderr, world.stderr
       assert_equal ENV.to_h, world.env
       assert_equal Process.ppid, world.ppid
+    end
+
+    def test_live_names_the_program_by_its_absolute_path
+      assert_equal File.expand_path($PROGRAM_NAME), World.live.program
     end
 
     def test_live_finds_the_folders_for_this_platform

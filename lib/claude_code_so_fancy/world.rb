@@ -8,12 +8,12 @@ require_relative "process_table"
 module ClaudeCodeSoFancy
   # What a command touches outside the program, gathered in one place so that
   # a test can pass in fakes.
-  World = Data.define(:stdin, :stdout, :stderr, :env, :clock, :ppid, :folders, :snapshot)
+  World = Data.define(:stdin, :stdout, :stderr, :env, :clock, :ppid, :program, :folders, :snapshot)
 
   class World
     def self.live
       new(stdin: $stdin, stdout: $stdout, stderr: $stderr, env: ENV.to_h, clock: -> { Time.now }, ppid: Process.ppid,
-        folders: Folders.discover, snapshot: -> { ProcessTable.snapshot })
+        program: File.expand_path($PROGRAM_NAME), folders: Folders.discover, snapshot: -> { ProcessTable.snapshot })
     end
 
     def now = clock.call
